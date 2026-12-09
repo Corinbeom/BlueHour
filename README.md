@@ -1,125 +1,88 @@
 # Blue Hour
 
-> AI 기반 취업 준비 올인원 플랫폼 — 이력서 분석·맞춤 면접 준비·CS 퀴즈·지원 현황 관리를 하나의 흐름으로
+**이력서는 냈는데, 면접에서 뭘 물어볼까?** 내 이력서로 면접 질문을 만들고 답변에 피드백을 주는 취업 준비 서비스.
 
-[![Backend](https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?style=flat&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Frontend](https://img.shields.io/badge/Next.js-16-000000?style=flat&logo=next.js&logoColor=white)](https://nextjs.org)
-[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat&logo=openjdk&logoColor=white)](https://openjdk.org)
+👉 **https://bluehour.my**
 
----
+<!-- 스크린샷: docs/images/에 넣은 뒤 주석을 풀어요
+<p>
+  <img src="docs/images/resume-analyzer.png" alt="AI 면접 준비 화면" width="260">
+  <img src="docs/images/speech-interview.png" alt="스피치 면접 화면" width="260">
+</p>
+-->
 
-## 주요 기능
+## 할 수 있는 것
 
-### AI 면접 준비
-이력서·포트폴리오를 업로드하면 포지션에 맞는 면접 질문을 자동 생성하고, 답변에 대한 AI 피드백을 받을 수 있습니다.
+- **AI 면접 준비**: 이력서·포트폴리오(PDF/텍스트)를 올리고 직군을 고르면 면접 질문을 만들어요. 답변하면 강점, 보완점, 모범 답안, 꼬리 질문을 받고, 세션이 끝나면 종합 리포트가 나와요.
+- **스피치 면접**: 질문을 음성으로 듣고 말로 답하는 연습이에요(TTS/STT).
+- **공고 매칭 분석**: 이력서와 채용 공고를 비교해 맞는 점과 부족한 점을 보여줘요.
+- **컬처핏 면접**: 회사 문화에 맞춘 질문과 피드백을 받아요.
+- **CS 퀴즈**: OS·DB·네트워크·Java·Spring 등 9개 주제를 객관식과 주관식으로 풀어요. 주관식은 AI가 채점하고, 주제별 정답률을 볼 수 있어요.
+- **지원 현황**: 지원한 회사를 지원 완료 → 전형 진행 → 면접 → 결과 단계로 관리하고 메모를 남겨요.
+- **취업 준비 AI 비서**: 지원 현황과 퀴즈 결과를 보고 지금 막힌 단계를 짚어 줘요.
 
-- PDF/Text 파일 파싱 후 Gemini 3.5 Flash-Lite 기반 질문 생성
-- 포지션별 특화 프롬프트 (BE, FE, iOS, Android, DE, Infra, PM, QA)
-- 답변 제출 시 강점·개선점·AI 모범 답안·후속 질문 제공
-- 세션 완료 후 종합 리포트 (점수, 역량 갭 분석)
+Google 또는 카카오 계정으로 로그인해요.
 
-### CS 문제 풀이
-9개 토픽·3단계 난이도의 문제 은행 기반 퀴즈와 주관식 AI 채점을 제공합니다.
+## 구조
 
-- 토픽: OS, DB, Network, Java, Spring, DS, Algorithm, Design Patterns, CS General
-- 객관식 60% + 주관식 40% 비율, 세션당 5~10문항
-- 문제 은행 우선 활용 + 부족 시 AI 자동 생성 (fallback)
-- 토픽별 정답률 통계 및 레이더 차트
-
-### 지원 현황 관리
-채용 지원 이력을 전형 단계별로 관리하고 메모를 남길 수 있는 트래커입니다.
-
----
-
-## 기술 스택
-
-| 영역 | 기술 |
-|---|---|
-| Frontend | Next.js 16, React 19, TypeScript 5, Tailwind CSS 4, TanStack Query 5 |
-| Backend | Spring Boot 3.2, Java 17, Spring Data JPA, Spring Security |
-| AI | Google Gemini 3.5 Flash-Lite (질문·리포트), Groq GPT-OSS 120B (피드백), Groq Whisper Large V3 Turbo (음성 인식) |
-| 인증 | OAuth2 (Google, Kakao) + JWT httpOnly Cookie |
-| DB | PostgreSQL (Neon) / H2 (dev) |
-| 캐싱 | Redis |
-| 배포 | Render (backend), Vercel (frontend) |
-
----
-
-## 아키텍처
-
-### Backend — Hexagonal
-```
-api/        → REST 컨트롤러 + DTO
-domain/     → 비즈니스 로직 (엔티티, 포트, 도메인 서비스)
-infra/      → 포트 구현체 (JPA, AI 어댑터, 파일 저장)
-common/     → 공통 응답 래퍼, 예외 처리
+```mermaid
+flowchart LR
+  web["웹<br/>Next.js · Vercel"] -->|HTTPS| api["API 서버<br/>Spring Boot · Render"]
+  api --> pg[("PostgreSQL<br/>Supabase")]
+  api --> redis[("Redis")]
+  api --> llm["Gemini · Groq"]
+  api --> oauth["Google · 카카오<br/>로그인"]
 ```
 
-도메인 계층은 인프라에 의존하지 않으며, 포트 인터페이스를 통해 외부 시스템과 통신합니다.
+| 경로 | 역할 | 기술 |
+| --- | --- | --- |
+| [`frontend/`](frontend) | 웹 화면. 기능별 모듈(`src/features/`) | Next.js 16, React 19, TypeScript, Tailwind CSS 4, TanStack Query 5 |
+| [`backend/`](backend) | API: 인증, 면접·퀴즈·지원 현황, AI 연동 | Spring Boot 3.2, Java 17, Spring Data JPA, Spring Security, Flyway |
 
-### Frontend — Feature-Based
-```
-src/app/        → Next.js 라우팅
-src/features/   → 도메인별 모듈 (api + components + hooks)
-src/components/ → 공유 레이아웃
-```
+백엔드는 `api → domain → infra` 방향으로만 의존해요. 도메인은 포트 인터페이스로 외부 시스템(DB, AI, 파일 저장)과 통신하고, 구현은 `infra/`에 있어요. AI 공급자는 기능별로 골라요(질문·리포트는 Gemini, 음성 인식은 Groq Whisper).
 
----
+답변 피드백은 답변을 저장한 트랜잭션이 커밋된 뒤 비동기로 만들어요. 화면은 결과가 나올 때까지 상태를 조회하고, 오래 걸리는 건은 서버가 실패로 정리해요.
 
 ## 로컬 실행
 
-### 사전 준비
-- Java 17+, Node.js 24+
-- `backend/.env.properties` 파일에 환경 변수 설정
+필요한 것: Java 17+, Node.js 24+.
+
+`backend/.env.properties`에 키를 넣어요.
 
 ```properties
-GEMINI_API_KEY=your_key
-GOOGLE_CLIENT_ID=your_id
-GOOGLE_CLIENT_SECRET=your_secret
-KAKAO_CLIENT_ID=your_id
-KAKAO_CLIENT_SECRET=your_secret
-JWT_SECRET=your_secret_at_least_32_bytes
+GEMINI_API_KEY=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+KAKAO_CLIENT_ID=
+KAKAO_CLIENT_SECRET=
+JWT_SECRET=          # UTF-8 기준 32바이트 이상
 ```
 
-`prod` 프로필에서는 `JWT_SECRET`이 필수이며 UTF-8 기준 32바이트 이상이어야 합니다. 누락되거나 너무 짧으면 서버가 시작되지 않습니다.
-
-### Backend
-```bash
-cd backend
-./gradlew bootRun
-# http://localhost:8080
-# Swagger UI: http://localhost:8080/swagger-ui.html
-```
-
-### Frontend
-```bash
-cd frontend
-npm install
-npm run dev
-# http://localhost:3000
-```
-
-루트 디렉터리에서는 아래 명령으로 동일하게 프론트엔드 개발 서버를 실행할 수 있습니다.
+`prod` 프로필에서는 `JWT_SECRET`이 없거나 짧으면 서버가 시작되지 않아요. 로컬은 H2로 떠요.
 
 ```bash
-npm run dev
+cd backend && ./gradlew bootRun     # http://localhost:8080, Swagger: /swagger-ui.html
 ```
 
----
-
-## 프로젝트 구조
-
+```bash
+cd frontend && npm install && npm run dev     # http://localhost:3000
 ```
-DevWeb/
-├── backend/          # Spring Boot
-│   └── src/main/java/com/devweb/
-│       ├── api/      # 컨트롤러 + DTO
-│       ├── domain/   # 도메인 모델 + 포트
-│       ├── infra/    # JPA, AI, 파일 저장
-│       └── common/   # 공통 유틸
-└── frontend/         # Next.js
-    └── src/
-        ├── app/      # 라우팅
-        ├── features/ # 도메인별 모듈
-        └── components/
-```
+
+루트에서 `npm run dev`를 실행해도 프론트엔드가 떠요.
+
+## 테스트
+
+| 대상 | 명령 |
+| --- | --- |
+| 백엔드 | `cd backend && ./gradlew build` |
+| 프론트엔드 | `cd frontend && npm run lint && npm run test:run && npm run build` |
+
+`main`·`develop`으로 가는 PR마다 GitHub Actions가 위 검사를 돌려요. 브랜치 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)에 있어요.
+
+## 문서
+
+| 문서 | 내용 |
+| --- | --- |
+| [PRD.md](PRD.md) | 제품 요구사항 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 브랜치·PR·릴리스 규칙 |
+| [AI_RULES.md](AI_RULES.md) | AI 코딩 도구 작업 규칙 |
