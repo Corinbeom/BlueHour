@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardView } from "../DashboardView";
 import type { RecruitmentEntry } from "@/features/application-tracker/api/types";
@@ -117,6 +117,40 @@ describe("DashboardView", () => {
     render(<DashboardView />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("일부 데이터를 불러오지 못했습니다");
+  });
+
+  it.each(["entries", "resumes"] as const)("%s 로딩 중에는 신규 사용자 안내 대신 스켈레톤을 표시한다", (key) => {
+    mocks[key].mockReturnValue({ data: undefined, error: null, isPending: true });
+
+    render(<DashboardView />);
+
+    expect(screen.getByRole("status", { name: "대시보드 불러오는 중" })).toBeInTheDocument();
+    expect(screen.queryByText("첫 번째 면접 준비를 시작하세요")).not.toBeInTheDocument();
+  });
+
+  it("조회에 실패하면 신규 사용자로 안내하지 않고 실패한 조회만 다시 시도한다", () => {
+    const refetchEntries = vi.fn();
+    const refetchResumes = vi.fn();
+    mocks.entries.mockReturnValue({ data: [], error: null, refetch: refetchEntries });
+    mocks.resumes.mockReturnValue({ data: undefined, error: new Error("failed"), refetch: refetchResumes });
+
+    render(<DashboardView />);
+
+    expect(screen.queryByText("첫 번째 면접 준비를 시작하세요")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+    expect(refetchResumes).toHaveBeenCalledTimes(1);
+    expect(refetchEntries).not.toHaveBeenCalled();
+  });
+
+  it("일부 조회만 실패하면 실패한 항목을 0건으로 표시하지 않는다", () => {
+    mocks.entries.mockReturnValue({ data: undefined, error: new Error("failed"), refetch: vi.fn() });
+    mocks.resumes.mockReturnValue({ data: [session(1)], error: null });
+
+    render(<DashboardView />);
+
+    expect(within(screen.getByLabelText("활동 요약")).getAllByText("–")).toHaveLength(2);
+    expect(screen.getByText("지원 기록을 불러오지 못했어요.")).toBeInTheDocument();
+    expect(screen.getByText("면접 세션 1")).toBeInTheDocument();
   });
 
   it("미완료 세션이 있으면 이어서 연습하는 링크를 제공한다", () => {
