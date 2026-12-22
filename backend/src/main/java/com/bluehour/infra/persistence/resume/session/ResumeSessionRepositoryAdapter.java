@@ -1,7 +1,9 @@
 package com.bluehour.infra.persistence.resume.session;
 
 import com.bluehour.domain.resume.session.model.ResumeSession;
+import com.bluehour.domain.resume.session.port.RecentResumeSession;
 import com.bluehour.domain.resume.session.port.ResumeSessionRepository;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -29,6 +31,11 @@ public class ResumeSessionRepositoryAdapter implements ResumeSessionRepository {
     @Override
     public List<ResumeSession> findAllByMemberId(Long memberId) {
         return repo.findAllByMemberIdOrderByCreatedAtDesc(memberId);
+    }
+
+    @Override
+    public List<RecentResumeSession> findRecentByMemberId(Long memberId, int limit) {
+        return repo.findRecentByMemberId(memberId, Limit.of(limit));
     }
 
     @Override
