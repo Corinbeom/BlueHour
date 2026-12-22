@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { isTechnicalTrack } from "@/features/member/roleCategory";
 import { useResumeSessions } from "../hooks/useResumeSessions";
 import { useDeleteResumeSession } from "../hooks/useResumeMutations";
 import type { ResumeSession } from "../api/types";
@@ -77,6 +79,8 @@ function formatLastActivity(isoString: string | null): string {
 export function ResumeAnalyzerHubView() {
   const { data: sessions = [], isLoading, error } = useResumeSessions();
   const deleteSession = useDeleteResumeSession();
+  const { user } = useAuth();
+  const technicalTrack = isTechnicalTrack(user?.targetRoles);
 
   function onDelete(e: React.MouseEvent, sessionId: number) {
     e.preventDefault();
@@ -125,6 +129,13 @@ export function ResumeAnalyzerHubView() {
           </Link>
         ))}
       </section>
+
+      {technicalTrack && (
+        <Link href="/study-quiz" className="flex items-center justify-between rounded-xl border border-border bg-card px-5 py-4 text-sm font-semibold text-foreground hover:bg-accent/40">
+          <span>CS 퀴즈 <span className="ml-2 font-normal text-muted-foreground">기술 면접에 필요한 기본기를 주제별로 점검하세요</span></span>
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+        </Link>
+      )}
 
       <Link href="/resume-analyzer/report" className="flex items-center justify-between rounded-xl border border-border bg-card px-5 py-4 text-sm font-semibold text-foreground hover:bg-accent/40">
         <span>누적 리포트 <span className="ml-2 font-normal text-muted-foreground">완료한 연습의 흐름과 다음 연습을 확인하세요</span></span>

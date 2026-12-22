@@ -190,6 +190,9 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* 한국어가 단어 중간에서 끊기지 않게 하고, 긴 URL은 넘치지 않게 줄바꿈 */
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 }
 

@@ -305,7 +305,6 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
             <div className="mb-6 space-y-2 rounded-xl border border-white/6 bg-white/[0.03] p-3">
               {[
                 { icon: "sensors", text: "조용한 환경에서 진행하세요" },
-                { icon: "videocam", text: "카메라 사용 시 시선·자세 분석이 추가됩니다" },
                 { icon: "timer", text: "질문당 약 2분의 답변 시간이 주어집니다" },
               ].map(({ icon, text }) => (
                 <div key={text} className="flex items-center gap-2">

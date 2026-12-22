@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AccountMenuItems } from "./AccountMenuItems";
 import { primaryNav } from "./nav";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -9,8 +10,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -20,7 +19,7 @@ function isActivePath(pathname: string, href: string) {
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const displayName = user?.displayName ?? user?.email ?? "사용자";
   const initial = displayName.charAt(0).toUpperCase();
@@ -99,21 +98,7 @@ export function AppSidebar() {
             </span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem
-              onClick={() => (window.location.href = "/profile")}
-              className="flex items-center gap-2"
-            >
-              <span className="material-symbols-outlined text-lg">person</span>
-              프로필 관리
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={logout}
-              className="text-destructive focus:text-destructive"
-            >
-              <span className="material-symbols-outlined text-lg">logout</span>
-              로그아웃
-            </DropdownMenuItem>
+            <AccountMenuItems />
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
