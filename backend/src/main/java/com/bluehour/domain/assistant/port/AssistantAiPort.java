@@ -7,5 +7,13 @@ public interface AssistantAiPort {
 
     interface TokenSink {
         void token(String token);
+
+        /** AI 서버로 요청을 보내기 직전에 호출한다. */
+        default void requestStarted() {
+        }
+
+        /** AI 서버의 응답 헤더를 받은 직후 호출한다. */
+        default void responseStarted(int statusCode) {
+        }
     }
 }

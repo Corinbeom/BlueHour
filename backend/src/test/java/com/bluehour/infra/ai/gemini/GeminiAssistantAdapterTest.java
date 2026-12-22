@@ -1,6 +1,7 @@
 package com.bluehour.infra.ai.gemini;
 
 import com.bluehour.domain.assistant.AssistantStreamException;
+import com.bluehour.domain.assistant.port.AssistantAiPort;
 import com.bluehour.domain.assistant.port.AssistantChatTurn;
 import com.bluehour.domain.assistant.port.AssistantContext;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -85,6 +86,38 @@ class GeminiAssistantAdapterTest {
                 .isInstanceOf(AssistantStreamException.class)
                 .extracting(ex -> ((AssistantStreamException) ex).getCode())
                 .isEqualTo("rate_limit");
+    }
+
+    @Test
+    @DisplayName("요청 시작, 응답 헤더, 첫 토큰을 순서대로 알린다")
+    void stream_notifiesTimingPoints() throws Exception {
+        startServer(exchange -> {
+            byte[] response = "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"안\"}]}}]}\n\n"
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, response.length);
+            exchange.getResponseBody().write(response);
+            exchange.close();
+        });
+        List<String> events = new ArrayList<>();
+
+        adapter().stream(context(), "질문", List.of(), new AssistantAiPort.TokenSink() {
+            @Override
+            public void token(String token) {
+                events.add("token");
+            }
+
+            @Override
+            public void requestStarted() {
+                events.add("request");
+            }
+
+            @Override
+            public void responseStarted(int statusCode) {
+                events.add("response " + statusCode);
+            }
+        });
+
+        assertThat(events).containsExactly("request", "response 200", "token");
     }
 
     private void startServer(ExchangeHandler handler) throws IOException {
