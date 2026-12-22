@@ -22,7 +22,16 @@ import type {
 import { useRecruitmentEntries } from "../hooks/useRecruitmentEntries";
 import { useRecruitmentEntryNotes } from "../hooks/useRecruitmentEntryNotes";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -84,12 +93,12 @@ const COLUMN_META: Record<ColumnKey, { title: string; dotColor: string; borderCo
   FINAL:       { title: "결과",     dotColor: "bg-emerald-500",  borderColor: "border-l-emerald-500" },
 };
 
-function defaultStepForColumn(key: ColumnKey): RecruitmentStep {
+// "결과" 칸은 합격/불합격을 사용자가 고르므로 기본 단계가 없다.
+function defaultStepForColumn(key: Exclude<ColumnKey, "FINAL">): RecruitmentStep {
   switch (key) {
     case "APPLIED": return "APPLIED";
     case "IN_REVIEW": return "DOC_PASSED";
     case "INTERVIEWING": return "INTERVIEWING";
-    case "FINAL": return "OFFERED";
   }
 }
 
@@ -119,6 +128,7 @@ export function ApplicationTrackerView() {
   const { data: entries = [], isLoading, error } = useRecruitmentEntries();
   const [dragOver, setDragOver] = useState<ColumnKey | null>(null);
   const [selected, setSelected] = useState<RecruitmentEntry | null>(null);
+  const [pendingResult, setPendingResult] = useState<RecruitmentEntry | null>(null);
   const [focusNotes, setFocusNotes] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isPlatformsOpen, setIsPlatformsOpen] = useState(false);
@@ -178,6 +188,12 @@ export function ApplicationTrackerView() {
   }
 
   function handleDrop(column: ColumnKey, entryId: number) {
+    const entry = entries.find((e) => e.id === entryId);
+    if (!entry || mapStepToColumn(entry.step) === column) return;
+    if (column === "FINAL") {
+      setPendingResult(entry);
+      return;
+    }
     stepMutation.mutate({ id: entryId, step: defaultStepForColumn(column) });
   }
 
@@ -306,6 +322,17 @@ export function ApplicationTrackerView() {
           </KanbanColumn>
         ))}
       </section>
+
+      {pendingResult && (
+        <ResultDialog
+          entry={pendingResult}
+          onClose={() => setPendingResult(null)}
+          onSelect={(step) => {
+            stepMutation.mutate({ id: pendingResult.id, step });
+            setPendingResult(null);
+          }}
+        />
+      )}
 
       <EntryDetailsModal
         key={selected?.id ?? "details-closed"}
@@ -488,6 +515,35 @@ function KanbanCard({
         </div>
       </div>
     </div>
+  );
+}
+
+// ─── ResultDialog ───
+function ResultDialog({
+  entry,
+  onClose,
+  onSelect,
+}: {
+  entry: RecruitmentEntry;
+  onClose: () => void;
+  onSelect: (step: "OFFERED" | "REJECTED") => void;
+}) {
+  return (
+    <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>전형 결과 선택</DialogTitle>
+          <DialogDescription>
+            {entry.companyName} 지원 결과를 선택해 주세요. 취소하면 단계가 바뀌지 않아요.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>취소</Button>
+          <Button variant="outline" onClick={() => onSelect("REJECTED")}>불합격</Button>
+          <Button onClick={() => onSelect("OFFERED")}>최종 합격</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -29,7 +29,7 @@ function formatRemainingTime(ms: number): string {
 }
 
 export function InterviewReportView() {
-  const { data: stats, isLoading } = useResumeInterviewStats();
+  const { data: stats, isPending, isError, refetch } = useResumeInterviewStats();
   const { data: cachedReport, isLoading: isLoadingCoaching } = useCoachingReport();
   const coaching = useGenerateCoachingReport();
 
@@ -60,14 +60,27 @@ export function InterviewReportView() {
       </div>
 
       {/* ── Loading ── */}
-      {isLoading && (
+      {isPending && (
         <div className="flex items-center justify-center py-20">
           <div className="size-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
       )}
 
+      {/* ── Error ── */}
+      {isError && !stats && (
+        <div
+          className="flex flex-col items-center justify-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 py-20 text-center"
+          role="alert"
+        >
+          <p className="text-sm text-destructive">면접 연습 통계를 불러오지 못했습니다.</p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            다시 시도
+          </Button>
+        </div>
+      )}
+
       {/* ── Empty ── */}
-      {!isLoading && !hasData && (
+      {stats && !hasData && (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border py-20 text-center">
           <span className="material-symbols-outlined text-4xl text-muted-foreground/40">
             analytics
@@ -84,7 +97,7 @@ export function InterviewReportView() {
       )}
 
       {/* ── Main Content ── */}
-      {!isLoading && hasData && stats && (
+      {hasData && stats && (
         <>
           {/* ── AI Coaching ── */}
           {!isLoadingCoaching && (

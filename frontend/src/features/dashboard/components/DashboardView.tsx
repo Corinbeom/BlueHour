@@ -6,7 +6,7 @@ import { useRecruitmentEntries } from "@/features/application-tracker/hooks/useR
 import { useCsQuizSessions } from "@/features/study-quiz/hooks/useCsQuizSessions";
 import { useResumeSessions } from "@/features/resume-analyzer/hooks/useResumeSessions";
 import type { ResumeSession } from "@/features/resume-analyzer/api/types";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const PALETTE = {
@@ -56,7 +56,7 @@ function stepColor(step: string) {
   }
 }
 
-function SummaryMetric({ label, value }: { label: string; value: number }) {
+function SummaryMetric({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="rounded-xl border border-border bg-card px-5 py-4">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
@@ -88,15 +88,35 @@ function ResumeSessionRow({ session }: { session: ResumeSession }) {
   );
 }
 
+function DashboardSkeleton() {
+  return (
+    <div className="flex flex-col gap-4" role="status" aria-label="대시보드 불러오는 중">
+      <div className="h-36 animate-pulse rounded-xl bg-muted" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function DashboardView() {
   const { user } = useAuth();
-  const { data: entries = [], error: entriesError } = useRecruitmentEntries();
-  const { error: quizError } = useCsQuizSessions();
-  const { data: resumeSessions = [], error: resumeError } = useResumeSessions();
+  const entriesQuery = useRecruitmentEntries();
+  const quizQuery = useCsQuizSessions();
+  const resumeQuery = useResumeSessions();
+  const entries = entriesQuery.data ?? [];
+  const resumeSessions = resumeQuery.data ?? [];
 
   const displayName = user?.displayName ?? user?.email?.split("@")[0] ?? "사용자";
-  const hasDataError = !!(entriesError || quizError || resumeError);
+  const failedQueries = [entriesQuery, quizQuery, resumeQuery].filter((query) => query.error);
+  const isPending = entriesQuery.isPending || resumeQuery.isPending;
+  // 이전에 받아 둔 데이터가 없는 실패만 "불러오지 못함"으로 본다.
+  const entriesUnavailable = !!entriesQuery.error && !entriesQuery.data;
+  const resumeUnavailable = !!resumeQuery.error && !resumeQuery.data;
   const hasDashboardData = entries.length > 0 || resumeSessions.length > 0;
+  const isNewUser = !hasDashboardData && !entriesUnavailable && !resumeUnavailable;
   const interviewingCount = entries.filter((entry) => entry.step === "INTERVIEWING").length;
   const recentEntries = entries.slice(0, 3);
   const recentResumeSessions = resumeSessions.slice(0, 3);
@@ -117,10 +137,18 @@ export function DashboardView() {
 
   return (
     <>
-      {hasDataError && (
-        <div className="flex items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/5 px-4 py-3" role="alert">
+      {failedQueries.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/5 px-4 py-3" role="alert">
           <span className="material-symbols-outlined text-xl text-destructive" aria-hidden="true">warning</span>
           <p className="text-sm text-destructive">일부 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto"
+            onClick={() => failedQueries.forEach((query) => void query.refetch())}
+          >
+            다시 시도
+          </Button>
         </div>
       )}
 
@@ -129,10 +157,11 @@ export function DashboardView() {
         <p className="mt-1 text-sm text-muted-foreground">{today}</p>
       </header>
 
+      {isPending ? <DashboardSkeleton /> : (
       <section
         className={cn(
           "rounded-xl border p-5 sm:p-6",
-          hasDashboardData ? "border-border bg-card" : "border-primary/20 bg-primary/[0.035]"
+          isNewUser ? "border-primary/20 bg-primary/[0.035]" : "border-border bg-card"
         )}
         aria-labelledby="next-action-title"
       >
@@ -142,9 +171,9 @@ export function DashboardView() {
             <h2 id="next-action-title" className="mt-2 text-lg font-bold tracking-[-0.02em] text-foreground">
               {incompleteResume
                 ? incompleteResume.title
-                : hasDashboardData
-                  ? "새로운 면접 준비를 시작하세요"
-                  : "첫 번째 면접 준비를 시작하세요"}
+                : isNewUser
+                  ? "첫 번째 면접 준비를 시작하세요"
+                  : "새로운 면접 준비를 시작하세요"}
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {incompleteResume
@@ -161,13 +190,14 @@ export function DashboardView() {
           </Link>
         </div>
       </section>
+      )}
 
-      {hasDashboardData && (
+      {!isPending && hasDashboardData && (
         <>
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="활동 요약">
-            <SummaryMetric label="총 지원" value={entries.length} />
-            <SummaryMetric label="면접 진행" value={interviewingCount} />
-            <SummaryMetric label="면접 세션" value={resumeSessions.length} />
+            <SummaryMetric label="총 지원" value={entriesUnavailable ? "–" : entries.length} />
+            <SummaryMetric label="면접 진행" value={entriesUnavailable ? "–" : interviewingCount} />
+            <SummaryMetric label="면접 세션" value={resumeUnavailable ? "–" : resumeSessions.length} />
           </section>
 
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="최근 활동">
@@ -204,7 +234,9 @@ export function DashboardView() {
                   );
                 })
               ) : (
-                <p className="px-5 py-8 text-sm text-muted-foreground">최근 지원 기록이 없어요.</p>
+                <p className="px-5 py-8 text-sm text-muted-foreground">
+                  {entriesUnavailable ? "지원 기록을 불러오지 못했어요." : "최근 지원 기록이 없어요."}
+                </p>
               )}
             </div>
 
@@ -220,7 +252,9 @@ export function DashboardView() {
                   <ResumeSessionRow key={session.id} session={session} />
                 ))
               ) : (
-                <p className="px-5 py-8 text-sm text-muted-foreground">최근 면접 연습이 없어요.</p>
+                <p className="px-5 py-8 text-sm text-muted-foreground">
+                  {resumeUnavailable ? "면접 연습을 불러오지 못했어요." : "최근 면접 연습이 없어요."}
+                </p>
               )}
             </div>
           </section>
