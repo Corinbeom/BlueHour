@@ -24,6 +24,8 @@ import com.bluehour.domain.studyquiz.session.model.CsQuizTopic;
 import com.bluehour.domain.studyquiz.session.port.CsQuizSessionRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -47,6 +49,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @Transactional(readOnly = true)
 public class AssistantService {
 
+    private static final Logger log = LoggerFactory.getLogger(AssistantService.class);
     private static final long STREAM_TIMEOUT_MILLIS = 90_000L;
     private static final int MAX_HISTORY_TURNS = 6;
     private static final int MAX_HISTORY_CONTENT_LENGTH = 500;
@@ -82,14 +85,17 @@ public class AssistantService {
     }
 
     public SseEmitter chat(Long memberId, AssistantChatRequest request) {
+        AssistantTiming timing = new AssistantTiming();
         String message = normalizeMessage(request.message());
         List<AssistantChatTurn> history = normalizeHistory(request.history());
         AssistantContext context = buildContext(memberId);
+        timing.contextReady();
 
         SseEmitter emitter = new SseEmitter(STREAM_TIMEOUT_MILLIS);
         AtomicBoolean closed = new AtomicBoolean(false);
         AtomicReference<CompletableFuture<?>> streamTask = new AtomicReference<>();
         Runnable cancelStream = () -> {
+            timing.finish("cancelled");
             closed.set(true);
             CompletableFuture<?> task = streamTask.get();
             if (task != null) {
@@ -98,6 +104,7 @@ public class AssistantService {
         };
         emitter.onCompletion(cancelStream);
         emitter.onTimeout(() -> {
+            timing.finish("timeout");
             closed.set(true);
             CompletableFuture<?> task = streamTask.get();
             if (task != null) {
@@ -109,30 +116,51 @@ public class AssistantService {
         });
         emitter.onError(error -> cancelStream.run());
 
+        timing.taskSubmitted();
         CompletableFuture<?> task = CompletableFuture.runAsync(() -> {
+            timing.taskStarted();
             try {
-                assistantAiPort.stream(context, message, history, token -> {
-                    if (closed.get()) {
-                        throw new AssistantStreamException("cancelled", "client disconnected");
+                assistantAiPort.stream(context, message, history, new AssistantAiPort.TokenSink() {
+                    @Override
+                    public void token(String token) {
+                        timing.tokenReceived();
+                        if (closed.get()) {
+                            throw new AssistantStreamException("cancelled", "client disconnected");
+                        }
+                        sendEvent(emitter, Map.of("token", token));
                     }
-                    sendEvent(emitter, Map.of("token", token));
+
+                    @Override
+                    public void requestStarted() {
+                        timing.requestStarted();
+                    }
+
+                    @Override
+                    public void responseStarted(int statusCode) {
+                        timing.responseStarted(statusCode);
+                    }
                 });
+                timing.finish("ok");
                 if (!closed.get()) {
                     sendEvent(emitter, Map.of("done", true));
                     emitter.complete();
                 }
             } catch (AssistantStreamException e) {
+                timing.finish(e.getCode());
                 if (!closed.get()) {
                     sendEvent(emitter, Map.of("error", e.getCode()));
                     sendEvent(emitter, Map.of("done", true));
                     emitter.complete();
                 }
             } catch (RuntimeException e) {
+                timing.finish("upstream_error");
                 if (!closed.get()) {
                     sendEvent(emitter, Map.of("error", "upstream_error"));
                     sendEvent(emitter, Map.of("done", true));
                     emitter.complete();
                 }
+            } finally {
+                log.info("assistant timing {}", timing.summary());
             }
         });
         streamTask.set(task);
