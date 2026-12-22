@@ -91,7 +91,7 @@ function PastSessionCard({ session }: { session: SpeechInterviewSession }) {
       <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.05] pt-2.5">
         <span className="text-[11px] tabular-nums text-white/30">{answeredCount}/{totalCount} 답변</span>
         <span className={cn("text-[11px] font-semibold", cfg.text)}>
-          {session.status === "COMPLETED" ? "결과 보기 →" : "이어하기 →"}
+          {session.status === "COMPLETED" ? "결과 보기 →" : "진행 내용 보기 →"}
         </span>
       </div>
     </button>
@@ -99,7 +99,7 @@ function PastSessionCard({ session }: { session: SpeechInterviewSession }) {
 }
 
 export function InterviewIntro({ onStart, isCreatingSession }: Props) {
-  const { data: sessions = [], isLoading } = useResumeSessions();
+  const { data: sessions = [], isLoading, isError, refetch } = useResumeSessions();
   const { data: pastSessions = [], isLoading: isPastLoading } = useSpeechInterviews();
 
   const [showOnboarding, setShowOnboarding] = useState(() => {
@@ -134,7 +134,7 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
         </div>
         <h1 className="text-2xl font-bold text-white">스피치 면접</h1>
         <p className="mt-2 text-sm text-white/45">
-          AI 면접관이 이력서 기반으로 대화하며 질문합니다.
+          생성된 질문으로 AI 면접관과 말하며 답변을 연습합니다.
         </p>
       </div>
 
@@ -151,16 +151,21 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
               <div key={i} className="h-16 animate-pulse rounded-xl bg-white/5" />
             ))}
           </div>
+        ) : isError ? (
+          <div className="rounded-xl border border-red-400/30 p-6 text-center">
+            <p className="text-sm text-white/70">면접 세션을 불러오지 못했습니다.</p>
+            <button type="button" onClick={() => void refetch()} className="mt-3 text-sm font-semibold text-blue-300 underline">다시 시도</button>
+          </div>
         ) : readySessions.length === 0 ? (
           <div className="rounded-xl border border-dashed border-white/10 p-6 text-center">
             <p className="text-sm text-white/40">면접 연습 가능한 세션이 없습니다.</p>
-            <p className="mt-1 text-xs text-white/25">이력서 분석에서 먼저 질문을 생성해 주세요.</p>
+            <p className="mt-1 text-xs text-white/45">텍스트 면접에서 이력서를 선택하고 질문을 먼저 생성해 주세요.</p>
             <Link
-              href="/resume-analyzer"
+              href="/resume-analyzer/practice"
               className="mt-4 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-400"
             >
               <span className="material-symbols-outlined text-base">upload_file</span>
-              이력서 분석 시작
+              질문 생성하기
             </Link>
           </div>
         ) : (
@@ -300,7 +305,6 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
             <div className="mb-6 space-y-2 rounded-xl border border-white/6 bg-white/[0.03] p-3">
               {[
                 { icon: "sensors", text: "조용한 환경에서 진행하세요" },
-                { icon: "videocam", text: "카메라 사용 시 시선·자세 분석이 추가됩니다" },
                 { icon: "timer", text: "질문당 약 2분의 답변 시간이 주어집니다" },
               ].map(({ icon, text }) => (
                 <div key={text} className="flex items-center gap-2">

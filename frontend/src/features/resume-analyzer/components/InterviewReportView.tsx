@@ -28,32 +28,6 @@ function formatRemainingTime(ms: number): string {
   return `${minutes}분 후 재분석 가능`;
 }
 
-function getScoreColor(score: number): string {
-  if (score >= 8) return C.green;
-  if (score >= 5) return C.amber;
-  return C.rose;
-}
-
-function ScoreRing({ score }: { score: number }) {
-  const pct = Math.max(0, Math.min(10, score)) * 10;
-  const color = getScoreColor(score);
-  return (
-    <div
-      className="relative flex size-20 shrink-0 items-center justify-center rounded-full"
-      style={{
-        background: `conic-gradient(${color} 0% ${pct}%, color-mix(in oklab, ${color} 25%, transparent) ${pct}% 100%)`,
-      }}
-    >
-      <div className="flex size-[60px] flex-col items-center justify-center rounded-full bg-card">
-        <span className="text-2xl font-black leading-none" style={{ color }}>
-          {score}
-        </span>
-        <span className="text-xs text-muted-foreground">/10</span>
-      </div>
-    </div>
-  );
-}
-
 export function InterviewReportView() {
   const { data: stats, isLoading } = useResumeInterviewStats();
   const { data: cachedReport, isLoading: isLoadingCoaching } = useCoachingReport();
@@ -70,7 +44,7 @@ export function InterviewReportView() {
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
       {/* ── Header ── */}
       <div className="flex items-center gap-3">
-        <Link href="/dashboard">
+        <Link href="/resume-analyzer">
           <Button variant="ghost" size="icon" className="size-8">
             <span className="material-symbols-outlined text-lg">arrow_back</span>
           </Button>
@@ -112,8 +86,6 @@ export function InterviewReportView() {
       {/* ── Main Content ── */}
       {!isLoading && hasData && stats && (
         <>
-          <InterviewReportSection stats={stats} />
-
           {/* ── AI Coaching ── */}
           {!isLoadingCoaching && (
             <div className="rounded-xl border border-primary/20 bg-card">
@@ -202,6 +174,7 @@ export function InterviewReportView() {
               </div>
             </div>
           )}
+          <InterviewReportSection stats={stats} />
         </>
       )}
     </div>
@@ -211,14 +184,15 @@ export function InterviewReportView() {
 function CoachingReportCard({ report }: { report: CoachingReport }) {
   return (
     <div className="flex flex-col gap-5">
-      {/* ── Score + Assessment ── */}
-      <div className="flex items-start gap-5">
-        <ScoreRing score={report.readinessScore} />
-        <div className="flex-1">
-          <p className="text-sm font-semibold text-muted-foreground">종합 평가</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-foreground">
-            {report.overallAssessment}
-          </p>
+      <div>
+        <p className="text-sm font-semibold text-foreground">종합 평가</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{report.overallAssessment}</p>
+      </div>
+      <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-4">
+        <span className="material-symbols-outlined mt-0.5 text-[18px] text-primary">flag</span>
+        <div>
+          <p className="text-sm font-semibold text-primary">다음 연습</p>
+          <p className="mt-1 text-sm leading-relaxed text-foreground">{report.nextSteps}</p>
         </div>
       </div>
 
@@ -301,18 +275,6 @@ function CoachingReportCard({ report }: { report: CoachingReport }) {
         </div>
       )}
 
-      {/* ── Next Steps ── */}
-      <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-4">
-        <span className="material-symbols-outlined mt-0.5 text-[18px] text-primary">
-          flag
-        </span>
-        <div>
-          <p className="text-sm font-semibold text-primary">다음 단계</p>
-          <p className="mt-1 text-sm leading-relaxed text-foreground">
-            {report.nextSteps}
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useResumeFiles } from "@/features/profile/hooks/useResumeFiles";
 import { useJdMatchAnalysis } from "../hooks/useJdMatchAnalysis";
 import type { JdMatchAnalysis, MissingKeyword } from "../api/types";
@@ -52,17 +53,21 @@ export function JdMatchAnalysisView() {
   const result = analysisMutation.data;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       {/* Header */}
       <div>
-        <h1 className="text-[22px] font-bold text-foreground">공고 매칭 분석</h1>
+        <p className="text-xs font-semibold text-teal">DOCUMENT MATCH</p>
+        <h1 className="mt-1 text-[22px] font-bold text-foreground">공고 매칭</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          이력서와 채용공고를 AI가 대조해 매칭률·보완 키워드를 알려드립니다.
+          이력서와 채용공고를 비교해 먼저 보완할 키워드를 확인하세요.
         </p>
       </div>
 
+      {result && <AnalysisResult result={result} />}
+
       {/* Input form */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl border border-teal/25 bg-card p-5">
+        <h2 className="text-sm font-semibold text-foreground">{result ? "다른 공고 분석하기" : "분석할 자료 입력"}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Resume select */}
           <div className="flex flex-col gap-1.5">
@@ -81,8 +86,8 @@ export function JdMatchAnalysisView() {
               ))}
             </select>
             {resumeFiles.length === 0 && (
-              <p className="text-[11px] text-destructive">
-                추출 완료된 이력서가 없습니다. 프로필에서 업로드하세요.
+              <p className="text-xs text-muted-foreground">
+                추출 완료된 이력서가 없습니다. <Link href="/profile" className="font-semibold text-teal underline">이력서 등록하기</Link>
               </p>
             )}
           </div>
@@ -150,8 +155,6 @@ export function JdMatchAnalysisView() {
         )}
       </form>
 
-      {/* Result */}
-      {result && <AnalysisResult result={result} />}
     </div>
   );
 }
@@ -160,7 +163,7 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
   const colors = matchRateColor(result.matchRate);
 
   return (
-    <div className="flex flex-col gap-4">
+    <section aria-label="공고 매칭 결과" className="flex flex-col gap-4">
       {/* Match rate card */}
       <div className={cn("flex items-center gap-5 rounded-xl border border-border bg-card p-5", colors.bg)}>
         <div className="flex flex-col items-center">
@@ -170,7 +173,7 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
           <span className={cn("text-xs font-semibold", colors.text)}>%</span>
         </div>
         <div className="flex-1">
-          <p className="text-sm font-semibold text-foreground">매칭률</p>
+          <p className="text-sm font-semibold text-foreground">핵심 비교 결과</p>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
               className={cn("h-full rounded-full transition-all duration-500", colors.bar)}
@@ -182,32 +185,8 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {/* Matched keywords */}
-        <div className="rounded-xl border border-border bg-card p-5">
-          <div className="mb-3 flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px] text-teal">check_circle</span>
-            <h3 className="text-sm font-semibold text-foreground">매칭 키워드</h3>
-            <span className="ml-auto text-xs text-muted-foreground">{result.matchedKeywords.length}개</span>
-          </div>
-          {result.matchedKeywords.length === 0 ? (
-            <p className="text-sm text-muted-foreground">매칭 키워드가 없습니다.</p>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {result.matchedKeywords.map((kw, i) => (
-                <span
-                  key={i}
-                  title={kw.category}
-                  className="rounded-md bg-teal/10 px-2.5 py-1 text-xs font-semibold text-teal"
-                >
-                  {kw.keyword}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
         {/* Missing keywords */}
-        <div className="rounded-xl border border-border bg-card p-5">
+        <div className="rounded-xl border border-amber-500/25 bg-card p-5">
           <div className="mb-3 flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px] text-amber-500">warning</span>
             <h3 className="text-sm font-semibold text-foreground">보완 필요 키워드</h3>
@@ -227,6 +206,30 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
                   </div>
                   <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed">{kw.suggestion}</p>
                 </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Matched keywords */}
+        <div className="rounded-xl border border-border bg-card p-5">
+          <div className="mb-3 flex items-center gap-2">
+            <span className="material-symbols-outlined text-[18px] text-teal">check_circle</span>
+            <h3 className="text-sm font-semibold text-foreground">매칭 키워드</h3>
+            <span className="ml-auto text-xs text-muted-foreground">{result.matchedKeywords.length}개</span>
+          </div>
+          {result.matchedKeywords.length === 0 ? (
+            <p className="text-sm text-muted-foreground">매칭 키워드가 없습니다.</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {result.matchedKeywords.map((kw, i) => (
+                <span
+                  key={i}
+                  title={kw.category}
+                  className="rounded-md bg-teal/10 px-2.5 py-1 text-xs font-semibold text-teal"
+                >
+                  {kw.keyword}
+                </span>
               ))}
             </div>
           )}
@@ -252,6 +255,6 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
           </ol>
         </div>
       )}
-    </div>
+    </section>
   );
 }

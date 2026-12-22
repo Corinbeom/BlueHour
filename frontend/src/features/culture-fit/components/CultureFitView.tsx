@@ -36,6 +36,10 @@ function sessionTitle(session: CultureFitSession) {
   return session.companyName?.trim() || "이름 없는 회사";
 }
 
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
+
 export function CultureFitView() {
   const [companyName, setCompanyName] = useState("");
   const [cultureUrl, setCultureUrl] = useState("");
@@ -43,7 +47,10 @@ export function CultureFitView() {
   const [jobDescriptionText, setJobDescriptionText] = useState("");
   const [positionType, setPositionType] = useState("");
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
+  const [focusedQuestionId, setFocusedQuestionId] = useState<number | null>(null);
   const [answerDrafts, setAnswerDrafts] = useState<Record<number, string>>({});
+  const [answerFailure, setAnswerFailure] = useState<{ questionId: number; message: string } | null>(null);
+  const [feedbackFailure, setFeedbackFailure] = useState<{ questionId: number; message: string } | null>(null);
 
   const sessionsQuery = useCultureFitSessions();
   const sessions = sessionsQuery.data ?? EMPTY_SESSIONS;
@@ -65,48 +72,82 @@ export function CultureFitView() {
   const canCreate = cultureLength >= 100 && cultureLength <= 5000 && !isCreating;
 
   const sortedQuestions = useMemo(
-    () => [...questions].sort((a, b) => a.orderIndex - b.orderIndex),
-    [questions],
+    () => [...questions].sort((a, b) => {
+      if (focusedQuestionId !== null) {
+        if (a.id === focusedQuestionId) return -1;
+        if (b.id === focusedQuestionId) return 1;
+      }
+      if (activeSession?.status !== "COMPLETED") {
+        const aDone = a.feedbackStatus === "COMPLETED" ? 1 : 0;
+        const bDone = b.feedbackStatus === "COMPLETED" ? 1 : 0;
+        if (aDone !== bDone) return aDone - bDone;
+      }
+      return a.orderIndex - b.orderIndex;
+    }),
+    [questions, activeSession?.status, focusedQuestionId],
   );
 
   async function onScrape() {
-    const extractedText = await scrapeMutation.mutateAsync(cultureUrl);
-    setCompanyCultureText(extractedText);
+    try {
+      const extractedText = await scrapeMutation.mutateAsync(cultureUrl);
+      setCompanyCultureText(extractedText);
+    } catch {
+      // The field renders the mutation error beside the URL.
+    }
   }
 
   async function onCreate() {
-    const session = await createMutation.mutateAsync({
-      companyName,
-      companyCultureText,
-      jobDescriptionText,
-      positionType: positionType || null,
-    });
-    setSelectedSessionId(session.id);
+    try {
+      const session = await createMutation.mutateAsync({
+        companyName,
+        companyCultureText,
+        jobDescriptionText,
+        positionType: positionType || null,
+      });
+      setSelectedSessionId(session.id);
+      setFocusedQuestionId(null);
+      setAnswerFailure(null);
+      setFeedbackFailure(null);
+    } catch {
+      // The form renders the mutation error beside the submit button.
+    }
   }
 
   async function onSubmitAnswer(question: CultureFitQuestion) {
     const answerText = answerDrafts[question.id]?.trim() || "";
     if (!answerText) return;
-    await answerMutation.mutateAsync({
-      sessionId: activeSessionId as number,
-      questionId: question.id,
-      answerText,
-    });
+    setFocusedQuestionId(question.id);
+    setAnswerFailure(null);
+    try {
+      await answerMutation.mutateAsync({
+        sessionId: activeSessionId as number,
+        questionId: question.id,
+        answerText,
+      });
+    } catch (error) {
+      setAnswerFailure({ questionId: question.id, message: errorMessage(error, "답변 저장에 실패했습니다.") });
+    }
   }
 
   async function onGenerateFeedback(question: CultureFitQuestion) {
-    await feedbackMutation.mutateAsync({
-      sessionId: activeSessionId as number,
-      questionId: question.id,
-    });
+    setFocusedQuestionId(question.id);
+    setFeedbackFailure(null);
+    try {
+      await feedbackMutation.mutateAsync({
+        sessionId: activeSessionId as number,
+        questionId: question.id,
+      });
+    } catch (error) {
+      setFeedbackFailure({ questionId: question.id, message: errorMessage(error, "피드백 생성에 실패했습니다.") });
+    }
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-      <section className="flex flex-col gap-5">
+      <section className={cn("flex flex-col gap-5", activeSession && "order-2 lg:order-1")}>
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
               <span className="material-symbols-outlined text-[20px]">diversity_3</span>
             </div>
             <div>
@@ -130,7 +171,7 @@ export function CultureFitView() {
               <input
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                className="h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-primary"
+                className="h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-amber-500"
                 placeholder="예: BlueHour"
               />
             </label>
@@ -141,7 +182,7 @@ export function CultureFitView() {
                 <input
                   value={cultureUrl}
                   onChange={(e) => setCultureUrl(e.target.value)}
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-primary"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-amber-500"
                   placeholder="https://..."
                 />
                 <button
@@ -170,7 +211,7 @@ export function CultureFitView() {
               <textarea
                 value={companyCultureText}
                 onChange={(e) => setCompanyCultureText(e.target.value)}
-                className="min-h-36 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-primary"
+                className="min-h-36 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-amber-500"
                 placeholder="팀 소개, 핵심 가치, 일하는 방식 등을 붙여넣으세요. 최소 100자 이상 필요합니다."
               />
             </label>
@@ -180,7 +221,7 @@ export function CultureFitView() {
               <textarea
                 value={jobDescriptionText}
                 onChange={(e) => setJobDescriptionText(e.target.value)}
-                className="min-h-24 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-primary"
+                className="min-h-24 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-amber-500"
                 placeholder="선택 입력"
               />
             </label>
@@ -190,7 +231,7 @@ export function CultureFitView() {
               <select
                 value={positionType}
                 onChange={(e) => setPositionType(e.target.value)}
-                className="h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-primary"
+                className="h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-amber-500"
               >
                 <option value="">선택 안 함</option>
                 {ALL_POSITIONS.map((position) => (
@@ -205,7 +246,7 @@ export function CultureFitView() {
               type="button"
               onClick={onCreate}
               disabled={!canCreate}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[18px]">
                 {isCreating ? "progress_activity" : "auto_awesome"}
@@ -230,6 +271,11 @@ export function CultureFitView() {
           <div className="mt-3 flex flex-col gap-2">
             {sessionsQuery.isLoading ? (
               <div className="h-20 animate-pulse rounded-lg bg-muted" />
+            ) : sessionsQuery.isError ? (
+              <div className="rounded-lg border border-destructive/30 p-4 text-sm text-destructive">
+                <p>세션 이력을 불러오지 못했습니다.</p>
+                <button type="button" onClick={() => sessionsQuery.refetch()} className="mt-2 font-semibold underline">다시 시도</button>
+              </div>
             ) : sessions.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
                 아직 컬처핏 세션이 없습니다.
@@ -239,11 +285,11 @@ export function CultureFitView() {
                 <button
                   key={session.id}
                   type="button"
-                  onClick={() => setSelectedSessionId(session.id)}
+                  onClick={() => { setSelectedSessionId(session.id); setFocusedQuestionId(null); setAnswerFailure(null); setFeedbackFailure(null); }}
                   className={cn(
                     "rounded-lg border p-3 text-left transition-colors",
                     activeSessionId === session.id
-                      ? "border-primary bg-primary/5"
+                      ? "border-amber-500 bg-amber-500/5"
                       : "border-border hover:bg-accent/50",
                   )}
                 >
@@ -266,8 +312,13 @@ export function CultureFitView() {
         </div>
       </section>
 
-      <section className="min-w-0">
-        {!activeSession ? (
+      <section className={cn("min-w-0", activeSession && "order-1 lg:order-2")}>
+        {sessionQuery.isError ? (
+          <div className="rounded-xl border border-destructive/30 bg-card p-6 text-sm text-destructive">
+            <p>세션 질문을 불러오지 못했습니다.</p>
+            <button type="button" onClick={() => sessionQuery.refetch()} className="mt-2 font-semibold underline">다시 시도</button>
+          </div>
+        ) : !activeSession ? (
           <div className="flex min-h-[520px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-10 text-center">
             <span className="material-symbols-outlined text-5xl text-muted-foreground/40">
               psychology_alt
@@ -279,7 +330,7 @@ export function CultureFitView() {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="rounded-xl border border-border bg-card p-5">
+            <div className="rounded-xl border border-amber-500/25 bg-card p-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">
@@ -288,6 +339,7 @@ export function CultureFitView() {
                   <h2 className="mt-1 text-xl font-bold text-foreground">
                     {sessionTitle(activeSession)}
                   </h2>
+                  <p className="mt-1 text-xs text-amber-600">{activeSession.status === "COMPLETED" ? "완료한 세션의 피드백을 확인하세요" : "답변을 작성하고 피드백을 받아보세요"}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
@@ -329,6 +381,8 @@ export function CultureFitView() {
                   isSubmitting={answerMutation.isPending}
                   isGenerating={feedbackMutation.isPending}
                   isReadOnly={activeSession.status === "COMPLETED"}
+                  answerError={answerFailure?.questionId === question.id ? answerFailure.message : null}
+                  feedbackError={feedbackFailure?.questionId === question.id ? feedbackFailure.message : null}
                 />
               ))
             )}
@@ -348,6 +402,8 @@ function QuestionCard({
   isSubmitting,
   isGenerating,
   isReadOnly,
+  answerError,
+  feedbackError,
 }: {
   question: CultureFitQuestion;
   draft: string;
@@ -357,16 +413,18 @@ function QuestionCard({
   isSubmitting: boolean;
   isGenerating: boolean;
   isReadOnly: boolean;
+  answerError: string | null;
+  feedbackError: string | null;
 }) {
   const hasAnswer = Boolean(question.answerText?.trim());
   const feedback = question.feedbackStatus === "COMPLETED" ? question.feedback : null;
 
   return (
-    <article className="rounded-xl border border-border bg-card p-5">
+    <article className="flex flex-col rounded-xl border border-amber-500/20 bg-card p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+            <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600">
               {question.badge}
             </span>
             <span className="text-xs text-muted-foreground">출제 가능성 {question.likelihood}%</span>
@@ -396,20 +454,21 @@ function QuestionCard({
         </span>
       </div>
 
-      <div className="mt-4 flex flex-col gap-3">
+      <div className={cn("mt-4 flex flex-col gap-3", isReadOnly && "order-2")}>
+        {isReadOnly && <p className="text-xs font-semibold text-muted-foreground">내 답변</p>}
         <textarea
-          value={draft}
+          value={isReadOnly ? question.answerText ?? "" : draft}
           onChange={(e) => onDraftChange(e.target.value)}
           disabled={isReadOnly}
-          className="min-h-28 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-primary"
+          className="min-h-28 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-amber-500"
           placeholder="답변을 입력하세요."
         />
-        <div className="flex flex-wrap gap-2">
+        {!isReadOnly && <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={onSubmit}
             disabled={isReadOnly || !draft.trim() || isSubmitting}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-sm font-semibold text-white transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[18px]">
               {isSubmitting ? "progress_activity" : "send"}
@@ -427,18 +486,20 @@ function QuestionCard({
             </span>
             피드백 생성
           </button>
-        </div>
+        </div>}
+        {answerError && <p role="alert" className="text-sm text-destructive">{answerError} 답변을 확인하고 다시 저장하세요.</p>}
+        {feedbackError && <p role="alert" className="text-sm text-destructive">{feedbackError} 피드백 생성을 다시 시도하세요.</p>}
       </div>
 
       {feedback && (
-        <div className="mt-5 grid gap-3">
+        <div className={cn("mt-5 grid gap-3", isReadOnly && "order-1")}>
+          <FeedbackBlock icon="build" title="다음 연습 · 보완점" items={feedback.improvements} />
           <FeedbackBlock icon="verified" title="문화 정렬도" items={[feedback.alignmentNote]} />
           <FeedbackBlock icon="thumb_up" title="강점" items={feedback.strengths} />
-          <FeedbackBlock icon="build" title="보완점" items={feedback.improvements} />
           {feedback.suggestedAnswer && (
             <div className="rounded-lg border border-border bg-background p-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="material-symbols-outlined text-[18px] text-primary">
+                <span className="material-symbols-outlined text-[18px] text-amber-600">
                   edit_note
                 </span>
                 개선 예시
@@ -468,7 +529,7 @@ function FeedbackBlock({
   return (
     <div className="rounded-lg border border-border bg-background p-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <span className="material-symbols-outlined text-[18px] text-primary">{icon}</span>
+        <span className="material-symbols-outlined text-[18px] text-amber-600">{icon}</span>
         {title}
       </div>
       <ul className="mt-2 space-y-1.5">

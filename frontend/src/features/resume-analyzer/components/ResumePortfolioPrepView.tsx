@@ -218,11 +218,12 @@ export function ResumePortfolioPrepView() {
       <div className="mx-auto flex max-w-3xl flex-col gap-8">
         {/* Hero — 좌측 정렬 (Pulse E1) */}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            AI 면접 준비
+          <p className="text-xs font-semibold text-violet-600">WRITE YOUR ANSWER</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+            텍스트 면접
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            이력서를 분석해 실제 면접 질문과 AI 피드백을 받아보세요.
+            이력서로 질문을 만들고 글로 답하며 표현을 다듬어 보세요.
           </p>
         </div>
 
@@ -739,15 +740,15 @@ export function ResumePortfolioPrepView() {
           ) : (
             <>
               {/* C1: Question header */}
-              <div className="shrink-0 border-b border-border bg-card px-6 py-5">
+              <div className="shrink-0 border-b border-violet-500/20 bg-card px-4 py-4 sm:px-6 sm:py-5">
                 <div className="mb-3 flex items-center gap-2.5">
-                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                  <span className="rounded-full bg-violet-500/10 px-2.5 py-0.5 text-[11px] font-bold text-violet-600">
                     {activeQuestion.badge}
                   </span>
                   <span className="text-[11px] text-muted-foreground">
                     질문 {currentIdx + 1} / {totalCount}
                   </span>
-                  <span className="ml-auto flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground sm:flex">
                     <span className="material-symbols-outlined text-xs">trending_up</span>
                     출제 확률 {activeQuestion.likelihood}%
                   </span>
@@ -764,7 +765,7 @@ export function ResumePortfolioPrepView() {
                 const isAtMax = attemptCount >= maxAttempts;
 
                 return (
-                  <div className="flex flex-1 min-h-0 flex-col gap-4 overflow-y-auto px-6 py-5">
+                  <div className="flex flex-1 min-h-0 flex-col gap-4 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
                     {/* Answer label + counters */}
                     <div className="flex items-center justify-between">
                       <span className="text-[13px] font-semibold text-muted-foreground">
@@ -803,7 +804,7 @@ export function ResumePortfolioPrepView() {
                           "min-h-[200px] resize-y p-4 text-sm leading-relaxed transition-colors",
                           hasFeedback
                             ? "border-border bg-muted/30"
-                            : "border-primary/25 bg-background focus-visible:ring-primary/20"
+                            : "border-violet-500/25 bg-background focus-visible:ring-violet-500/20"
                         )}
                         placeholder="답변을 입력하세요. 실제 면접처럼 구체적이고 구조화된 답변을 작성해보세요..."
                         value={activeAnswer}
@@ -855,7 +856,7 @@ export function ResumePortfolioPrepView() {
                 const isAtMax = attemptCount >= maxAttempts;
 
                 return (
-                  <div className="shrink-0 flex items-center justify-between border-t border-border bg-card px-6 py-3.5">
+                  <div className="shrink-0 flex items-center justify-between border-t border-border bg-card px-4 py-3.5 sm:px-6">
                     <Button
                       variant="outline"
                       size="sm"
@@ -1238,30 +1239,10 @@ function SessionCompletedView({
               <p className="mt-1 text-xs text-muted-foreground">완료 시각: {completedAtLabel}</p>
             )}
           </div>
-          {report && (
-            <div className="flex flex-col items-center gap-0.5">
-              <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-                종합 점수
-              </span>
-              <div className="flex items-end gap-1">
-                <span
-                  className={cn(
-                    "text-5xl font-bold tabular-nums",
-                    report.overallScore >= 8
-                      ? "text-teal"
-                      : report.overallScore >= 5
-                        ? "text-foreground"
-                        : "text-destructive"
-                  )}
-                >
-                  {report.overallScore}
-                </span>
-                <span className="mb-1.5 text-sm text-muted-foreground">/10</span>
-              </div>
-            </div>
-          )}
         </CardContent>
       </Card>
+
+      {report && !reportQuery.isLoading && <SessionReportCard report={report} />}
 
       <Card>
         <CardContent className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
@@ -1306,8 +1287,6 @@ function SessionCompletedView({
             </Button>
           </CardContent>
         </Card>
-      ) : report ? (
-        <SessionReportCard report={report} />
       ) : null}
 
       <div className="flex flex-wrap items-center justify-center gap-3">
@@ -1366,7 +1345,7 @@ function SessionReportCard({ report }: { report: SessionReport }) {
       </Card>
 
       {report.badgeSummaries.length > 0 && (
-        <Card>
+        <Card className="order-2">
           <CardContent className="p-5">
             <div className="mb-3 flex items-center gap-2">
               <span className="material-symbols-outlined text-sm text-primary">category</span>
@@ -1444,7 +1423,7 @@ function SessionReportCard({ report }: { report: SessionReport }) {
       )}
 
       {report.repeatedGaps.length > 0 && (
-        <Card>
+        <Card className="order-2">
           <CardContent className="p-5">
             <div className="mb-3 flex items-center gap-2">
               <span className="material-symbols-outlined text-sm text-destructive">warning</span>
@@ -1465,11 +1444,11 @@ function SessionReportCard({ report }: { report: SessionReport }) {
       )}
 
       {report.topImprovements.length > 0 && (
-        <Card>
+        <Card className="order-1 border-violet-500/20">
           <CardContent className="p-5">
             <div className="mb-3 flex items-center gap-2">
               <span className="material-symbols-outlined text-sm text-primary">trending_up</span>
-              <p className="text-sm font-semibold text-foreground">Top 3 개선 포인트</p>
+              <p className="text-sm font-semibold text-foreground">다음 연습 · 개선 포인트</p>
             </div>
             <div className="space-y-3">
               {report.topImprovements.map((imp, i) => (
@@ -1491,7 +1470,7 @@ function SessionReportCard({ report }: { report: SessionReport }) {
         </Card>
       )}
 
-      <Card className="border-primary/20 bg-primary/[0.06]">
+      <Card className="order-1 border-violet-500/20 bg-violet-500/[0.06]">
         <CardContent className="flex items-start gap-3 p-5">
           <span className="material-symbols-outlined mt-0.5 text-primary"
             style={{ fontVariationSettings: '"FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24' }}>
