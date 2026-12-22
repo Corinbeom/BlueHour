@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
 import { AppBottomNav } from "./AppBottomNav";
@@ -69,6 +69,8 @@ function ServerErrorSplash({ onRetry }: { onRetry: () => void }) {
 export function AppFrame({ children }: { children: ReactNode }) {
   const { user, isLoading, serverStatus, retryConnection } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const focusedPage = pathname.startsWith("/coach") || pathname.startsWith("/resume-analyzer") || pathname.startsWith("/culture-fit");
 
   const [detailOpen, setDetailOpen] = useState<boolean>(() => {
     if (typeof window === "undefined") return true;
@@ -124,13 +126,13 @@ export function AppFrame({ children }: { children: ReactNode }) {
     <div className="flex h-screen overflow-hidden bg-background text-foreground">
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <AppHeader detailOpen={detailOpen} onToggleDetail={toggleDetail} />
+        <AppHeader detailOpen={detailOpen} onToggleDetail={focusedPage ? undefined : toggleDetail} />
         <main className="flex-1 overflow-y-auto custom-scrollbar pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           <div className="mx-auto max-w-5xl space-y-6 p-6">{children}</div>
         </main>
         <AppBottomNav />
       </div>
-      {detailOpen && <AppDetailPanel />}
+      {detailOpen && !focusedPage && <AppDetailPanel />}
     </div>
   );
 }

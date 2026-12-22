@@ -2,7 +2,8 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import {
   createRecruitmentEntry,
   deleteRecruitmentEntry,
@@ -21,6 +22,16 @@ import type {
 import { useRecruitmentEntries } from "../hooks/useRecruitmentEntries";
 import { useRecruitmentEntryNotes } from "../hooks/useRecruitmentEntryNotes";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -82,12 +93,12 @@ const COLUMN_META: Record<ColumnKey, { title: string; dotColor: string; borderCo
   FINAL:       { title: "결과",     dotColor: "bg-emerald-500",  borderColor: "border-l-emerald-500" },
 };
 
-function defaultStepForColumn(key: ColumnKey): RecruitmentStep {
+// "결과" 칸은 합격/불합격을 사용자가 고르므로 기본 단계가 없다.
+function defaultStepForColumn(key: Exclude<ColumnKey, "FINAL">): RecruitmentStep {
   switch (key) {
     case "APPLIED": return "APPLIED";
     case "IN_REVIEW": return "DOC_PASSED";
     case "INTERVIEWING": return "INTERVIEWING";
-    case "FINAL": return "OFFERED";
   }
 }
 
@@ -117,6 +128,8 @@ export function ApplicationTrackerView() {
   const { data: entries = [], isLoading, error } = useRecruitmentEntries();
   const [dragOver, setDragOver] = useState<ColumnKey | null>(null);
   const [selected, setSelected] = useState<RecruitmentEntry | null>(null);
+  const [pendingResult, setPendingResult] = useState<RecruitmentEntry | null>(null);
+  const [focusNotes, setFocusNotes] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isPlatformsOpen, setIsPlatformsOpen] = useState(false);
 
@@ -168,7 +181,19 @@ export function ApplicationTrackerView() {
     },
   });
 
+  function openDetails(entry: RecruitmentEntry, notes = false) {
+    deleteMutation.reset();
+    setFocusNotes(notes);
+    setSelected(entry);
+  }
+
   function handleDrop(column: ColumnKey, entryId: number) {
+    const entry = entries.find((e) => e.id === entryId);
+    if (!entry || mapStepToColumn(entry.step) === column) return;
+    if (column === "FINAL") {
+      setPendingResult(entry);
+      return;
+    }
     stepMutation.mutate({ id: entryId, step: defaultStepForColumn(column) });
   }
 
@@ -289,10 +314,8 @@ export function ApplicationTrackerView() {
                   appliedDate={e.appliedDate ?? null}
                   onStepChange={(step) => stepMutation.mutate({ id: e.id, step })}
                   onDragStart={(id) => void id}
-                  onOpenDetails={() => {
-                    deleteMutation.reset();
-                    setSelected(e);
-                  }}
+                  onOpenDetails={() => openDetails(e)}
+                  onOpenNotes={() => openDetails(e, true)}
                 />
               ))
             )}
@@ -300,10 +323,22 @@ export function ApplicationTrackerView() {
         ))}
       </section>
 
+      {pendingResult && (
+        <ResultDialog
+          entry={pendingResult}
+          onClose={() => setPendingResult(null)}
+          onSelect={(step) => {
+            stepMutation.mutate({ id: pendingResult.id, step });
+            setPendingResult(null);
+          }}
+        />
+      )}
+
       <EntryDetailsModal
         key={selected?.id ?? "details-closed"}
         open={selected != null}
         entry={selected}
+        focusNotes={focusNotes}
         onClose={() => {
           deleteMutation.reset();
           setSelected(null);
@@ -400,6 +435,7 @@ function KanbanCard({
   onStepChange,
   onDragStart,
   onOpenDetails,
+  onOpenNotes,
 }: {
   id: number;
   company: string;
@@ -409,6 +445,7 @@ function KanbanCard({
   onStepChange: (step: RecruitmentStep) => void;
   onDragStart: (id: number) => void;
   onOpenDetails: () => void;
+  onOpenNotes: () => void;
 }) {
   return (
     <div
@@ -421,7 +458,14 @@ function KanbanCard({
       role="button"
       tabIndex={0}
       onClick={onOpenDetails}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onOpenDetails(); }}
+      onKeyDown={(e) => {
+        // 카드 안의 단계 선택·메모 버튼에서 올라온 키 입력은 무시
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpenDetails();
+        }
+      }}
       onDragStart={(e) => {
         e.dataTransfer.setData("text/bluehour-recruitment-entry-id", String(id));
         onDragStart(id);
@@ -462,9 +506,9 @@ function KanbanCard({
           </select>
           <button
             type="button"
-            onClick={(e) => e.stopPropagation()}
-            className="flex items-center text-muted-foreground/50 transition-colors hover:text-muted-foreground"
-            aria-label="메모"
+            onClick={(e) => { e.stopPropagation(); onOpenNotes(); }}
+            className="-m-2 flex items-center rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            aria-label={`${company} 메모`}
           >
             <span className="material-symbols-outlined text-[18px]">sticky_note_2</span>
           </button>
@@ -474,10 +518,40 @@ function KanbanCard({
   );
 }
 
+// ─── ResultDialog ───
+function ResultDialog({
+  entry,
+  onClose,
+  onSelect,
+}: {
+  entry: RecruitmentEntry;
+  onClose: () => void;
+  onSelect: (step: "OFFERED" | "REJECTED") => void;
+}) {
+  return (
+    <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>전형 결과 선택</DialogTitle>
+          <DialogDescription>
+            {entry.companyName} 지원 결과를 선택해 주세요. 취소하면 단계가 바뀌지 않아요.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>취소</Button>
+          <Button variant="outline" onClick={() => onSelect("REJECTED")}>불합격</Button>
+          <Button onClick={() => onSelect("OFFERED")}>최종 합격</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ─── EntryDetailsModal ───
 function EntryDetailsModal({
   open,
   entry,
+  focusNotes,
   onClose,
   onStepChange,
   onSave,
@@ -487,6 +561,7 @@ function EntryDetailsModal({
 }: {
   open: boolean;
   entry: RecruitmentEntry | null;
+  focusNotes: boolean;
   onClose: () => void;
   onStepChange: (id: number, step: RecruitmentStep) => void;
   onSave: (payload: {
@@ -510,6 +585,7 @@ function EntryDetailsModal({
   const [platformType, setPlatformType] = useState<PlatformType>(entry?.platformType ?? "MANUAL");
   const [justSaved, setJustSaved] = useState(false);
   const [newNote, setNewNote] = useState("");
+  const noteInputRef = useRef<HTMLInputElement>(null);
 
   const entryId = entry?.id ?? null;
   const notesQuery = useRecruitmentEntryNotes(entryId, open);
@@ -566,23 +642,19 @@ function EntryDetailsModal({
   const notes = notesQuery.data ?? [];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      role="dialog"
-      aria-modal="true"
-      onMouseDown={onClose}
-    >
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-      <div
-        className="relative z-10 max-h-[90vh] w-[min(560px,calc(100%-24px))] overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl"
-        onMouseDown={(e) => e.stopPropagation()}
+    <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <DialogPortal>
+      <DialogOverlay className="bg-black/50 backdrop-blur-sm" />
+      <DialogPrimitive.Popup
+        initialFocus={focusNotes ? noteInputRef : undefined}
+        className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[min(560px,calc(100%-24px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl outline-none"
       >
         {/* Modal header */}
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <DialogTitle className="mb-2 font-mono text-[10px] font-normal uppercase tracking-widest text-muted-foreground">
               지원 상세
-            </p>
+            </DialogTitle>
             <div className="flex flex-col gap-2">
               <Input
                 value={companyName}
@@ -693,6 +765,8 @@ function EntryDetailsModal({
 
           <div className="flex gap-2">
             <Input
+              ref={noteInputRef}
+              aria-label="새 메모"
               value={newNote}
               onChange={(e) => setNewNote(e.target.value)}
               placeholder="메모를 입력해 주세요"
@@ -785,8 +859,9 @@ function EntryDetailsModal({
         {deleteError && (
           <p className="mt-3 text-sm text-destructive">삭제 오류: {deleteError}</p>
         )}
-      </div>
-    </div>
+      </DialogPrimitive.Popup>
+      </DialogPortal>
+    </Dialog>
   );
 }
 

@@ -11,7 +11,6 @@ type Props = {
   currentAiMessage: string;
   currentBadge: string | null;
   turnIndex: number;
-  maxTurns: number;
   conversationLog: ConversationEntry[];
   tts: SpeechSynthesisHook;
   stt: SpeechRecognitionHook;
@@ -89,7 +88,6 @@ export function ConversationView({
   currentAiMessage,
   currentBadge,
   turnIndex,
-  maxTurns,
   conversationLog,
   tts,
   stt,
@@ -98,8 +96,11 @@ export function ConversationView({
 }: Props) {
   const [timeLeft, setTimeLeft] = useState(ANSWER_TIME_LIMIT);
   const [showLog, setShowLog] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const remainingRef = useRef(ANSWER_TIME_LIMIT);
   const ttsStartedRef = useRef(false);
+  const submittingRef = useRef(false);
 
   const avatarState =
     subPhase === "AI_THINKING" ? "thinking"
@@ -121,13 +122,15 @@ export function ConversationView({
   // USER_ANSWERING: STT + 타이머
   useEffect(() => {
     if (subPhase === "USER_ANSWERING") {
+      remainingRef.current = ANSWER_TIME_LIMIT;
       setTimeLeft(ANSWER_TIME_LIMIT);
+      setIsSubmitting(false);
+      submittingRef.current = false;
       stt.start();
       timerRef.current = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) { handleSubmit(); return 0; }
-          return prev - 1;
-        });
+        remainingRef.current = Math.max(0, remainingRef.current - 1);
+        setTimeLeft(remainingRef.current);
+        if (remainingRef.current === 0) void handleSubmit();
       }, 1000);
     } else {
       if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
@@ -137,20 +140,18 @@ export function ConversationView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subPhase]);
 
-  function handleSubmit() {
-    if (subPhase !== "USER_ANSWERING") return;
-    stt.stop();
+  async function handleSubmit() {
+    if (subPhase !== "USER_ANSWERING" || submittingRef.current) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
-    const answerText = stt.transcript.trim() || "(답변 없음)";
+    const answerText = (await stt.stop()).trim() || "(답변 없음)";
     stt.resetTranscript();
     onUserSubmit(answerText);
   }
 
   const warn = timeLeft <= 20;
   const critical = timeLeft <= 5;
-
-  // 현재 질문 (로그의 마지막 AI 메시지)
-  const lastAiLog = conversationLog.filter(e => e.role === "ai").pop();
 
   return (
     <div className="flex flex-col md:flex-row overflow-hidden" style={{ height: "calc(100vh - 3.5rem)", background: "var(--speech-bg)" }}>
@@ -298,18 +299,29 @@ export function ConversationView({
                   <span style={{ display: "inline-block", width: 2, height: 16, background: "var(--speech-success)", marginLeft: 2, verticalAlign: "middle", animation: "recDot 0.8s ease-in-out infinite" }} />
                 </p>
               ) : stt.errorMessage ? (
-                <p style={{ fontSize: 14, color: "var(--speech-warning)", lineHeight: 1.6 }}>
-                  {stt.errorMessage}
-                </p>
+                <div>
+                  <p role="alert" style={{ fontSize: 14, color: "var(--speech-warning)", lineHeight: 1.6 }}>
+                    {stt.errorMessage}
+                  </p>
+                  {stt.isSupported && !stt.isListening && (
+                    <button type="button" onClick={stt.start} style={{ marginTop: 12, fontSize: 13, fontWeight: 600, color: "var(--speech-accent-soft)", textDecoration: "underline" }}>
+                      마이크 다시 연결
+                    </button>
+                  )}
+                </div>
               ) : (
-                <p style={{ fontSize: 14, color: "rgb(var(--speech-text-rgb) / 0.2)", fontStyle: "italic" }}>말씀해 주세요...</p>
+                <p style={{ fontSize: 14, color: "rgb(var(--speech-text-rgb) / 0.45)", fontStyle: "italic" }}>
+                  {stt.isListening ? "말씀해 주세요. 인식한 내용은 몇 초 뒤 표시됩니다." : "마이크 연결 중..."}
+                </p>
               )}
 
               {/* REC 표시 */}
-              <div style={{ position: "absolute", top: 14, right: 16, display: "flex", alignItems: "center", gap: 6 }}>
-                <div style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--speech-danger)", animation: "recDot 1s ease-in-out infinite" }} />
-                <span style={{ fontSize: 10, color: "rgb(var(--speech-text-rgb) / 0.3)", fontFamily: "monospace", letterSpacing: "0.06em" }}>REC</span>
-              </div>
+              {stt.isListening && (
+                <div style={{ position: "absolute", top: 14, right: 16, display: "flex", alignItems: "center", gap: 6 }}>
+                  <div style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--speech-danger)", animation: "recDot 1s ease-in-out infinite" }} />
+                  <span style={{ fontSize: 10, color: "rgb(var(--speech-text-rgb) / 0.3)", fontFamily: "monospace", letterSpacing: "0.06em" }}>REC</span>
+                </div>
+              )}
             </div>
 
             {/* 타이머 + 제출 */}
@@ -325,7 +337,8 @@ export function ConversationView({
                 <WaveformBar active={!!stt.transcript} color="var(--speech-success)" />
               </div>
               <button
-                onClick={handleSubmit}
+                onClick={() => { void handleSubmit(); }}
+                disabled={isSubmitting}
                 style={{
                   padding: "12px 24px", borderRadius: 10,
                   background: stt.transcript ? "var(--speech-success-strong)" : "rgb(var(--speech-text-rgb) / 0.05)",
@@ -338,7 +351,7 @@ export function ConversationView({
                 onMouseEnter={e => { if (stt.transcript) e.currentTarget.style.background = "var(--speech-success)"; }}
                 onMouseLeave={e => { if (stt.transcript) e.currentTarget.style.background = "var(--speech-success-strong)"; }}
               >
-                답변 완료
+                {isSubmitting ? "음성 확인 중..." : "답변 완료"}
               </button>
             </div>
           </div>

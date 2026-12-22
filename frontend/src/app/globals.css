@@ -190,6 +190,9 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* 한국어가 단어 중간에서 끊기지 않게 하고, 긴 URL은 넘치지 않게 줄바꿈 */
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 }
 
@@ -257,47 +260,6 @@
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
-/* Bluehour — night sky star twinkle */
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.15;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-.bluehour-star {
-  position: absolute;
-  border-radius: 9999px;
-  background: white;
-  pointer-events: none;
-  animation: twinkle var(--dur, 3s) ease-in-out infinite;
-  animation-delay: var(--delay, 0s);
-}
-
-/* CTA button shimmer sweep */
-@keyframes shimmer-slide {
-  0%   { transform: translateX(-180%) skewX(-12deg); }
-  100% { transform: translateX(280%) skewX(-12deg); }
-}
-.btn-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-.btn-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.22) 50%,
-    transparent 100%
-  );
-  animation: shimmer-slide 3s ease-in-out 0.8s infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -306,10 +268,8 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .bluehour-star,
   .animate-pulse-glow,
-  .animate-progress-indeterminate,
-  .btn-shimmer::after {
+  .animate-progress-indeterminate {
     animation: none;
   }
 }

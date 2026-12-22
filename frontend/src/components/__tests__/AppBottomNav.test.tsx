@@ -22,7 +22,7 @@ describe("AppBottomNav", () => {
 
     expect(screen.getByRole("link", { name: "오늘" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /AI 코치/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /준비 도구/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /면접 준비/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /지원 현황/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /AI 비서/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /CS 문제풀이/ })).not.toBeInTheDocument();
@@ -36,7 +36,7 @@ describe("AppBottomNav", () => {
     render(<AppBottomNav />);
 
     const activeTab = screen.getByRole("link", {
-      name: /준비 도구/,
+      name: /면접 준비/,
       current: "page",
     });
 
