@@ -68,7 +68,7 @@ public class GeminiAssistantAdapter implements AssistantAiPort {
         String endpoint = baseUrl.replaceAll("/+$", "")
                 + "/v1beta/models/" + model + ":streamGenerateContent?alt=sse&key=" + apiKey;
 
-        HttpResponse<Stream<String>> response = postStreaming(endpoint, body);
+        HttpResponse<Stream<String>> response = postStreaming(endpoint, body, sink);
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
             String bodyText = readErrorBody(response);
             if (response.statusCode() == 429) {
@@ -82,7 +82,7 @@ public class GeminiAssistantAdapter implements AssistantAiPort {
         }
     }
 
-    private HttpResponse<Stream<String>> postStreaming(String endpoint, Map<String, Object> body) {
+    private HttpResponse<Stream<String>> postStreaming(String endpoint, Map<String, Object> body, TokenSink sink) {
         try {
             String json = objectMapper.writeValueAsString(body);
             HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint))
@@ -90,7 +90,10 @@ public class GeminiAssistantAdapter implements AssistantAiPort {
                     .header("Content-Type", "application/json; charset=utf-8")
                     .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
                     .build();
-            return httpClient.send(request, HttpResponse.BodyHandlers.ofLines());
+            sink.requestStarted();
+            HttpResponse<Stream<String>> response = httpClient.send(request, HttpResponse.BodyHandlers.ofLines());
+            sink.responseStarted(response.statusCode());
+            return response;
         } catch (java.net.http.HttpTimeoutException e) {
             throw new AssistantStreamException("timeout", "Gemini 스트리밍 요청 시간이 초과되었습니다.", e);
         } catch (InterruptedException e) {
