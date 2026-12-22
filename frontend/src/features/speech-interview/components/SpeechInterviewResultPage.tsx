@@ -82,7 +82,8 @@ function QuestionCard({ question, index, animating, direction }: {
         @keyframes slideOutRight { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(40px)} }
       `}</style>
       <div style={{
-        position: "absolute", inset: 0, overflow: "auto", padding: "28px 32px",
+        position: "absolute", inset: 0, overflow: "auto", padding: "20px clamp(16px, 4vw, 32px)",
+        display: "flex", flexDirection: "column",
         animation: `${animClass} 0.28s ease forwards`,
       }}>
         {/* 뱃지 + 질문 번호 */}
@@ -110,7 +111,7 @@ function QuestionCard({ question, index, animating, direction }: {
         {answer && (
           <div style={{
             background: "rgb(var(--speech-text-rgb) / 0.03)", border: "1px solid rgb(var(--speech-text-rgb) / 0.07)",
-            borderRadius: 14, padding: "16px 20px", marginBottom: 16,
+            borderRadius: 14, padding: "16px 20px", marginBottom: 16, order: 3,
           }}>
             <div style={{ fontSize: 10, fontFamily: "monospace", color: "rgb(var(--speech-text-rgb) / 0.3)", letterSpacing: "0.06em", marginBottom: 8 }}>MY ANSWER</div>
             <p style={{ fontSize: 14, color: "rgb(var(--speech-text-rgb) / 0.65)", lineHeight: 1.75 }}>
@@ -126,7 +127,7 @@ function QuestionCard({ question, index, animating, direction }: {
           <div style={{
             display: "flex", alignItems: "center", gap: 10,
             background: "rgb(var(--speech-text-rgb) / 0.03)", border: "1px solid rgb(var(--speech-text-rgb) / 0.07)",
-            borderRadius: 12, padding: "14px 18px",
+            borderRadius: 12, padding: "14px 18px", order: 2,
           }}>
             <span className="material-symbols-outlined" style={{ fontSize: 16, color: "rgb(var(--speech-text-rgb) / 0.25)" }}>schedule</span>
             <span style={{ fontSize: 13, color: "rgb(var(--speech-text-rgb) / 0.35)" }}>
@@ -137,8 +138,14 @@ function QuestionCard({ question, index, animating, direction }: {
 
         {/* 강점 + 개선점 */}
         {isCompleted && feedback && (
-          <>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
+          <div style={{ order: 2 }}>
+            <div style={{ background: "rgb(var(--speech-accent-rgb) / 0.1)", border: "1px solid rgb(var(--speech-accent-rgb) / 0.2)", borderRadius: 12, padding: "14px 16px", marginBottom: 16 }}>
+              <p style={{ fontSize: 11, fontWeight: 700, color: "var(--speech-accent-soft)", marginBottom: 6 }}>다음 연습</p>
+              <p style={{ fontSize: 13, lineHeight: 1.6, color: "rgb(var(--speech-text-rgb) / 0.8)" }}>
+                {feedback.improvements?.[0] ?? feedback.deliveryImprovements?.[0] ?? "이번 답변을 다시 말하며 핵심 메시지를 더 분명하게 전달해 보세요."}
+              </p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 12, marginBottom: 16 }}>
               {/* 강점 */}
               <div style={{
                 background: "rgb(var(--speech-success-rgb) / 0.06)", border: "1px solid rgb(var(--speech-success-rgb) / 0.18)",
@@ -188,7 +195,7 @@ function QuestionCard({ question, index, animating, direction }: {
                   <span className="material-symbols-outlined" style={{ fontSize: 15, color: "var(--speech-accent)" }}>record_voice_over</span>
                   <span style={{ fontSize: 11, fontWeight: 700, color: "var(--speech-accent-soft)", fontFamily: "monospace", letterSpacing: "0.04em" }}>발화 피드백</span>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: 12 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {(feedback.deliveryStrengths ?? []).map((s, i) => (
                       <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
@@ -249,10 +256,10 @@ function QuestionCard({ question, index, animating, direction }: {
               </div>
             )}
 
-            {answer.feedbackStatus === "FAILED" && (
-              <p style={{ fontSize: 12, color: "rgb(var(--speech-danger-rgb) / 0.6)", fontStyle: "italic" }}>피드백 생성에 실패했습니다.</p>
-            )}
-          </>
+          </div>
+        )}
+        {answer?.feedbackStatus === "FAILED" && (
+          <p role="alert" style={{ fontSize: 12, color: "var(--speech-danger)", order: 2 }}>피드백 생성에 실패했습니다. 스피치 면접 이력에서 상태를 다시 확인해 주세요.</p>
         )}
       </div>
     </>
@@ -294,7 +301,7 @@ function ResultContent({ session, isPollingExpired, onRefresh }: {
       <header style={{
         height: 52, flexShrink: 0,
         borderBottom: "1px solid rgb(var(--speech-text-rgb) / 0.07)",
-        display: "flex", alignItems: "center", padding: "0 24px", gap: 12,
+        display: "flex", alignItems: "center", padding: "0 12px", gap: 8,
         background: "color-mix(in srgb, var(--speech-bg) 95%, transparent)", backdropFilter: "blur(12px)",
       }}>
         <button
@@ -305,16 +312,15 @@ function ResultContent({ session, isPollingExpired, onRefresh }: {
             color: "rgb(var(--speech-text-rgb) / 0.45)", fontSize: 12, cursor: "pointer",
           }}
         >‹ 스피치 면접</button>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: "1 1 auto" }}>
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--speech-success)" }} />
-          <span style={{ fontSize: 13, fontWeight: 600, color: "rgb(var(--speech-text-rgb) / 0.8)", whiteSpace: "nowrap" }}>
+          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", fontSize: 13, fontWeight: 600, color: "rgb(var(--speech-text-rgb) / 0.8)", whiteSpace: "nowrap" }}>
             {session.title} · 결과
           </span>
         </div>
-        <div style={{ flex: 1 }} />
         {isPollingExpired && (
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 12, color: "rgb(var(--speech-warning-rgb) / 0.85)" }}>
+            <span className="hidden sm:inline" style={{ fontSize: 12, color: "rgb(var(--speech-warning-rgb) / 0.85)" }}>
               피드백 생성에 시간이 걸리고 있어요.
             </span>
             <button
@@ -332,7 +338,7 @@ function ResultContent({ session, isPollingExpired, onRefresh }: {
           onClick={() => router.push("/speech-interview")}
           style={{
             padding: "5px 14px", borderRadius: 6, border: "none",
-            background: "var(--speech-accent-strong)", color: "var(--speech-text)", fontSize: 12, cursor: "pointer", fontWeight: 600,
+            background: "var(--speech-accent-strong)", color: "var(--speech-text)", fontSize: 12, cursor: "pointer", fontWeight: 600, whiteSpace: "nowrap",
           }}
         >다시 면접하기</button>
       </header>
@@ -382,8 +388,9 @@ function ResultContent({ session, isPollingExpired, onRefresh }: {
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {questions.map((q, i) => {
                 const hasAnswer = !!q.answer;
-                const isCompleted = q.answer?.feedbackStatus === "COMPLETED";
-                const dotColor = isCompleted ? "var(--speech-success)" : hasAnswer ? "var(--speech-warning)" : "rgb(var(--speech-text-rgb) / 0.2)";
+                const feedbackStatus = q.answer?.feedbackStatus;
+                const isCompleted = feedbackStatus === "COMPLETED";
+                const dotColor = isCompleted ? "var(--speech-success)" : feedbackStatus === "FAILED" ? "var(--speech-danger)" : hasAnswer ? "var(--speech-warning)" : "rgb(var(--speech-text-rgb) / 0.2)";
                 return (
                   <button
                     key={q.id}
@@ -403,7 +410,7 @@ function ResultContent({ session, isPollingExpired, onRefresh }: {
                       Q{i + 1}. {q.badge || "면접 질문"}
                     </span>
                     <span style={{ fontSize: 10, fontFamily: "monospace", color: dotColor }}>
-                      {isCompleted ? "완료" : hasAnswer ? "분석중" : "미답변"}
+                      {isCompleted ? "완료" : feedbackStatus === "FAILED" ? "분석 실패" : hasAnswer ? "분석중" : "미답변"}
                     </span>
                   </button>
                 );

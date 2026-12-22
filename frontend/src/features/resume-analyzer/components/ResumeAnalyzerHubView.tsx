@@ -78,9 +78,6 @@ export function ResumeAnalyzerHubView() {
   const { data: sessions = [], isLoading, error } = useResumeSessions();
   const deleteSession = useDeleteResumeSession();
 
-  const completedCount = sessions.filter((s) => s.status === "COMPLETED").length;
-  const readyCount = sessions.filter((s) => s.status === "QUESTIONS_READY").length;
-
   function onDelete(e: React.MouseEvent, sessionId: number) {
     e.preventDefault();
     e.stopPropagation();
@@ -90,89 +87,49 @@ export function ResumeAnalyzerHubView() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* ── Hero ────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-[22px] font-bold text-foreground">AI 면접 준비</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            이력서를 분석해 맞춤 면접 질문과 AI 피드백을 받아보세요.
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Link
-            href="/resume-analyzer/match"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-all hover:bg-accent/50"
-          >
-            <span className="material-symbols-outlined text-sm">contract_edit</span>
-            공고 매칭 분석
-          </Link>
-          <Link
-            href="/speech-interview"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-all hover:bg-accent/50"
-          >
-            <span className="material-symbols-outlined text-sm">record_voice_over</span>
-            스피치 면접
-          </Link>
-          <Link
-            href="/culture-fit"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-all hover:bg-accent/50"
-          >
-            <span className="material-symbols-outlined text-sm">diversity_3</span>
-            컬처핏 면접
-          </Link>
-          <Link
-            href="/resume-analyzer/practice"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
-          >
-            <span className="material-symbols-outlined text-sm">smart_toy</span>
-            텍스트 면접 연습
-          </Link>
-        </div>
-      </div>
+      <header>
+        <p className="text-xs font-semibold tracking-wide text-primary">CHOOSE YOUR PRACTICE</p>
+        <h1 className="mt-1 text-2xl font-bold text-foreground">면접 준비</h1>
+        <p className="mt-1 text-sm text-muted-foreground">필요한 자료와 연습 방식을 보고 지금 할 일을 선택하세요.</p>
+      </header>
 
-      {/* ── Stats strip ─────────────────────────────────────── */}
-      {!isLoading && sessions.length > 0 && (
-        <div className="grid grid-cols-3 gap-3 sm:max-w-lg">
-          {[
-            {
-              label: "전체 세션",
-              value: sessions.length,
-              icon: "description",
-              iconCls: "text-muted-foreground bg-muted",
-            },
-            {
-              label: "완료",
-              value: completedCount,
-              icon: "task_alt",
-              iconCls: "text-teal bg-teal/10",
-            },
-            {
-              label: "연습 가능",
-              value: readyCount,
-              icon: "play_circle",
-              iconCls: "text-primary bg-primary/10",
-            },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card p-4"
-            >
-              <div
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                  stat.iconCls
-                )}
-              >
-                <span className="material-symbols-outlined text-[20px]">{stat.icon}</span>
-              </div>
-              <div>
-                <p className="text-xl font-bold leading-none text-foreground">{stat.value}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
-              </div>
+      <section aria-label="면접 준비 방식" className="grid gap-3 sm:grid-cols-2">
+        {[
+          { href: "/resume-analyzer/match", title: "공고 매칭", icon: "contract_edit", tone: "teal", description: "공고와 이력서를 대조해 지원 전에 보완할 내용을 찾습니다.", input: "이력서 + 채용공고", output: "핵심 매칭 결과 · 보완 키워드" },
+          { href: "/resume-analyzer/practice", title: "텍스트 면접", icon: "edit_note", tone: "violet", description: "질문에 글로 답하고 표현과 내용에 대한 피드백을 받습니다.", input: "이력서", output: "맞춤 질문 · 답변별 피드백" },
+          { href: "/speech-interview", title: "스피치 면접", icon: "record_voice_over", tone: "blue", description: "AI 면접관과 실제로 말하며 답변을 연습합니다.", input: "질문이 생성된 텍스트 세션 + 마이크", output: "대화 기록 · 음성 피드백" },
+          { href: "/culture-fit", title: "컬처핏", icon: "diversity_3", tone: "amber", description: "기업의 가치와 일하는 방식에 맞춰 답변을 준비합니다.", input: "기업 문화 자료 (공고 선택)", output: "문화 질문 · 답변 피드백" },
+        ].map((method) => (
+          <Link key={method.href} href={method.href} className={cn(
+            "group flex min-h-56 flex-col rounded-2xl border bg-card p-5 transition-colors hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2",
+            method.tone === "teal" && "border-teal/30 focus-visible:ring-teal",
+            method.tone === "violet" && "border-violet-500/30 focus-visible:ring-violet-500",
+            method.tone === "blue" && "border-blue-500/30 focus-visible:ring-blue-500",
+            method.tone === "amber" && "border-amber-500/30 focus-visible:ring-amber-500",
+          )}>
+            <div className="flex items-center justify-between">
+              <span className={cn("material-symbols-outlined rounded-xl p-2.5 text-2xl",
+                method.tone === "teal" && "bg-teal/10 text-teal",
+                method.tone === "violet" && "bg-violet-500/10 text-violet-600",
+                method.tone === "blue" && "bg-blue-500/10 text-blue-500",
+                method.tone === "amber" && "bg-amber-500/10 text-amber-600",
+              )}>{method.icon}</span>
+              <span className="material-symbols-outlined text-lg text-muted-foreground transition-transform group-hover:translate-x-1">arrow_forward</span>
             </div>
-          ))}
-        </div>
-      )}
+            <h2 className="mt-4 text-lg font-bold text-foreground">{method.title}</h2>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">{method.description}</p>
+            <dl className="mt-auto space-y-1 border-t border-border pt-3 text-xs leading-5">
+              <div className="flex gap-2"><dt className="w-10 shrink-0 font-semibold text-foreground">필요</dt><dd className="text-muted-foreground">{method.input}</dd></div>
+              <div className="flex gap-2"><dt className="w-10 shrink-0 font-semibold text-foreground">결과</dt><dd className="text-muted-foreground">{method.output}</dd></div>
+            </dl>
+          </Link>
+        ))}
+      </section>
+
+      <Link href="/resume-analyzer/report" className="flex items-center justify-between rounded-xl border border-border bg-card px-5 py-4 text-sm font-semibold text-foreground hover:bg-accent/40">
+        <span>누적 리포트 <span className="ml-2 font-normal text-muted-foreground">완료한 연습의 흐름과 다음 연습을 확인하세요</span></span>
+        <span className="material-symbols-outlined text-lg">arrow_forward</span>
+      </Link>
 
       {/* ── Session list ─────────────────────────────────────── */}
       <div className="flex flex-col gap-3">
