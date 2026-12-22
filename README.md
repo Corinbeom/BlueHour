@@ -4,12 +4,12 @@
 
 👉 **https://bluehour.my**
 
-<!-- 스크린샷: docs/images/에 넣은 뒤 주석을 풀어요
 <p>
-  <img src="docs/images/resume-analyzer.png" alt="AI 면접 준비 화면" width="260">
-  <img src="docs/images/speech-interview.png" alt="스피치 면접 화면" width="260">
+  <img src="docs/images/resume-analyzer.png" alt="AI 면접 답변 피드백 화면" width="260">
+  <img src="docs/images/jd-match.png" alt="공고 매칭 분석 화면" width="260">
 </p>
--->
+
+<sub>예시 이력서와 예시 공고로 실제 서비스에서 찍은 화면입니다.</sub>
 
 ## 할 수 있는 것
 
