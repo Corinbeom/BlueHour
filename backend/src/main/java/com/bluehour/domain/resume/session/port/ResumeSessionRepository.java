@@ -12,6 +12,8 @@ public interface ResumeSessionRepository {
 
     List<ResumeSession> findAllByMemberId(Long memberId);
 
+    List<RecentResumeSession> findRecentByMemberId(Long memberId, int limit);
+
     void deleteById(Long id);
 
     List<Object[]> findInterviewStatsGroupedByBadge(Long memberId);

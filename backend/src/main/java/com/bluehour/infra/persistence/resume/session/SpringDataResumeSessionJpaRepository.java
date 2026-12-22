@@ -1,6 +1,8 @@
 package com.bluehour.infra.persistence.resume.session;
 
 import com.bluehour.domain.resume.session.model.ResumeSession;
+import com.bluehour.domain.resume.session.port.RecentResumeSession;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -12,6 +14,16 @@ public interface SpringDataResumeSessionJpaRepository extends JpaRepository<Resu
 
     @EntityGraph(attributePaths = {"questions"})
     List<ResumeSession> findAllByMemberIdOrderByCreatedAtDesc(Long memberId);
+
+    // 엔티티를 읽으면 @Lob 글마다 DB를 여러 번 더 오가므로 필요한 값만 조회한다.
+    @Query("""
+            SELECT new com.bluehour.domain.resume.session.port.RecentResumeSession(
+                s.positionType, s.status, s.completedAt, SIZE(s.questions))
+            FROM ResumeSession s
+            WHERE s.member.id = :memberId
+            ORDER BY s.createdAt DESC, s.id DESC
+            """)
+    List<RecentResumeSession> findRecentByMemberId(@Param("memberId") Long memberId, Limit limit);
 
     @Query("""
             SELECT q.badge,
