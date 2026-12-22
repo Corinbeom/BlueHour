@@ -1,15 +1,20 @@
 package com.bluehour.api.assistant;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * AI 비서 요청 한 건의 구간별 시간. 질문·답변·개인 기록은 담지 않는다.
- * A 기록 읽기, B 작업 시작 대기, C Gemini 응답 헤더까지, D 헤더부터 첫 글자까지.
+ * A 기록 읽기(괄호 안은 조회별 시간), B 작업 시작 대기, C Gemini 응답 헤더까지, D 헤더부터 첫 글자까지.
  */
 final class AssistantTiming {
 
     private final long startedAt = System.nanoTime();
     private final AtomicReference<String> result = new AtomicReference<>();
+    private final Map<String, Long> queryNanos = new LinkedHashMap<>();
     private Long contextReadyAt;
     private Long taskSubmittedAt;
     private Long taskStartedAt;
@@ -17,6 +22,15 @@ final class AssistantTiming {
     private Long responseStartedAt;
     private Long firstTokenAt;
     private Integer status;
+
+    <T> T query(String name, Supplier<T> query) {
+        long from = System.nanoTime();
+        try {
+            return query.get();
+        } finally {
+            queryNanos.put(name, System.nanoTime() - from);
+        }
+    }
 
     void contextReady() {
         contextReadyAt = System.nanoTime();
@@ -49,14 +63,21 @@ final class AssistantTiming {
     }
 
     String summary() {
-        return "A=%s B=%s C=%s D=%s status=%s result=%s".formatted(
+        return "A=%s(%s) B=%s C=%s D=%s status=%s result=%s".formatted(
                 millis(startedAt, contextReadyAt),
+                querySummary(),
                 millis(taskSubmittedAt, taskStartedAt),
                 millis(requestStartedAt, responseStartedAt),
                 millis(responseStartedAt, firstTokenAt),
                 status == null ? "-" : status,
                 result.get() == null ? "unknown" : result.get()
         );
+    }
+
+    private String querySummary() {
+        return queryNanos.entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + entry.getValue() / 1_000_000 + "ms")
+                .collect(Collectors.joining(" "));
     }
 
     private static String millis(Long from, Long to) {

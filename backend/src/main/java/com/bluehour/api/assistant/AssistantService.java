@@ -88,7 +88,7 @@ public class AssistantService {
         AssistantTiming timing = new AssistantTiming();
         String message = normalizeMessage(request.message());
         List<AssistantChatTurn> history = normalizeHistory(request.history());
-        AssistantContext context = buildContext(memberId);
+        AssistantContext context = buildContext(memberId, timing);
         timing.contextReady();
 
         SseEmitter emitter = new SseEmitter(STREAM_TIMEOUT_MILLIS);
@@ -167,14 +167,15 @@ public class AssistantService {
         return emitter;
     }
 
-    public AssistantContext buildContext(Long memberId) {
-        Member member = memberRepository.findById(memberId)
+    private AssistantContext buildContext(Long memberId, AssistantTiming timing) {
+        Member member = timing.query("member", () -> memberRepository.findById(memberId))
                 .orElseThrow(() -> new ResourceNotFoundException("Member를 찾을 수 없습니다. id=" + memberId));
-        List<RecruitmentEntry> entries = recruitmentEntryRepository.findAllByMemberId(memberId);
-        List<Resume> resumes = resumeRepository.findAllByMemberId(memberId);
-        List<ResumeSession> resumeSessions = resumeSessionRepository.findAllByMemberId(memberId);
-        List<SpeechInterviewSession> interviews = speechInterviewSessionRepository.findByMemberIdOrderByCreatedAtDesc(memberId);
-        AssistantContext.QuizSnapshot quiz = quizSnapshot(memberId);
+        List<RecruitmentEntry> entries = timing.query("entries", () -> recruitmentEntryRepository.findAllByMemberId(memberId));
+        List<Resume> resumes = timing.query("resumes", () -> resumeRepository.findAllByMemberId(memberId));
+        List<ResumeSession> resumeSessions = timing.query("resumeSessions", () -> resumeSessionRepository.findAllByMemberId(memberId));
+        List<SpeechInterviewSession> interviews = timing.query("interviews",
+                () -> speechInterviewSessionRepository.findByMemberIdOrderByCreatedAtDesc(memberId));
+        AssistantContext.QuizSnapshot quiz = timing.query("quiz", () -> quizSnapshot(memberId));
 
         return new AssistantContext(
                 cleanText(member.getDisplayName(), 80),

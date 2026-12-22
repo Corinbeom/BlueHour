@@ -100,7 +100,7 @@ class AssistantServiceTest {
             sink.token("비밀답변");
         });
 
-        assertThat(line).matches("assistant timing A=\\d+ms B=\\d+ms C=\\d+ms D=\\d+ms status=200 result=ok");
+        assertThat(line).matches("assistant timing A=\\d+ms\\(member=\\d+ms entries=\\d+ms resumes=\\d+ms resumeSessions=\\d+ms interviews=\\d+ms quiz=\\d+ms\\) B=\\d+ms C=\\d+ms D=\\d+ms status=200 result=ok");
     }
 
     @Test
@@ -112,7 +112,7 @@ class AssistantServiceTest {
             throw new AssistantStreamException("rate_limit", "비밀오류");
         });
 
-        assertThat(line).matches("assistant timing A=\\d+ms B=\\d+ms C=\\d+ms D=- status=429 result=rate_limit");
+        assertThat(line).matches("assistant timing A=\\d+ms\\(member=\\d+ms entries=\\d+ms resumes=\\d+ms resumeSessions=\\d+ms interviews=\\d+ms quiz=\\d+ms\\) B=\\d+ms C=\\d+ms D=- status=429 result=rate_limit");
     }
 
     private String chatAndCaptureTiming(Consumer<AssistantAiPort.TokenSink> stream) throws Exception {
