@@ -13,7 +13,7 @@ function getSpeechRecognitionClass(): SpeechRecognitionConstructor | null {
 
 export type SpeechRecognitionHook = {
   start: () => void;
-  stop: () => void;
+  stop: () => Promise<string>;
   isListening: boolean;
   isSupported: boolean;
   transcript: string;
@@ -118,7 +118,7 @@ export function useSpeechRecognition(): SpeechRecognitionHook {
     createAndStart();
   }, [createAndStart]);
 
-  const stop = useCallback(() => {
+  const stop = useCallback(async () => {
     isStoppingRef.current = true;
     if (recognitionRef.current) {
       recognitionRef.current.stop();
@@ -126,6 +126,7 @@ export function useSpeechRecognition(): SpeechRecognitionHook {
     }
     setIsListening(false);
     setInterimTranscript("");
+    return transcriptRef.current;
   }, []);
 
   const resetTranscript = useCallback(() => {

@@ -225,7 +225,6 @@ export function SpeechInterviewPage() {
             currentAiMessage={state.currentAiMessage}
             currentBadge={state.currentBadge}
             turnIndex={state.turnIndex}
-            maxTurns={MAX_TURNS}
             conversationLog={state.conversationLog}
             tts={tts}
             stt={stt}
