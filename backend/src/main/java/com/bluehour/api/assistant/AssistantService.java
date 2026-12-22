@@ -15,7 +15,7 @@ import com.bluehour.domain.recruitmenttracker.entry.port.RecruitmentEntryReposit
 import com.bluehour.domain.resume.model.Resume;
 import com.bluehour.domain.resume.model.ResumeExtractStatus;
 import com.bluehour.domain.resume.port.ResumeRepository;
-import com.bluehour.domain.resume.session.model.ResumeSession;
+import com.bluehour.domain.resume.session.port.RecentResumeSession;
 import com.bluehour.domain.resume.session.port.ResumeSessionRepository;
 import com.bluehour.domain.speechinterview.model.SpeechInterviewSession;
 import com.bluehour.domain.speechinterview.model.SpeechInterviewStatus;
@@ -172,7 +172,8 @@ public class AssistantService {
                 .orElseThrow(() -> new ResourceNotFoundException("Member를 찾을 수 없습니다. id=" + memberId));
         List<RecruitmentEntry> entries = timing.query("entries", () -> recruitmentEntryRepository.findAllByMemberId(memberId));
         List<Resume> resumes = timing.query("resumes", () -> resumeRepository.findAllByMemberId(memberId));
-        List<ResumeSession> resumeSessions = timing.query("resumeSessions", () -> resumeSessionRepository.findAllByMemberId(memberId));
+        List<RecentResumeSession> resumeSessions = timing.query("resumeSessions",
+                () -> resumeSessionRepository.findRecentByMemberId(memberId, MAX_RESUME_SESSION_SUMMARIES));
         List<SpeechInterviewSession> interviews = timing.query("interviews",
                 () -> speechInterviewSessionRepository.findByMemberIdOrderByCreatedAtDesc(memberId));
         AssistantContext.QuizSnapshot quiz = timing.query("quiz", () -> quizSnapshot(memberId));
@@ -296,18 +297,14 @@ public class AssistantService {
         return Math.round(average * 10.0) / 10.0;
     }
 
-    private static List<AssistantContext.ResumeSessionSummary> resumeSessionSummaries(List<ResumeSession> sessions) {
+    private static List<AssistantContext.ResumeSessionSummary> resumeSessionSummaries(List<RecentResumeSession> sessions) {
         if (sessions == null || sessions.isEmpty()) return List.of();
         return sessions.stream()
-                .sorted(Comparator
-                        .comparing(ResumeSession::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()))
-                        .thenComparing(ResumeSession::getId, Comparator.nullsLast(Comparator.reverseOrder())))
-                .limit(MAX_RESUME_SESSION_SUMMARIES)
                 .map(session -> new AssistantContext.ResumeSessionSummary(
-                        cleanText(session.getPositionType(), 50),
-                        session.getStatus().name(),
-                        session.getCompletedAt() == null ? "" : session.getCompletedAt().toLocalDate().toString(),
-                        session.getQuestions().size()
+                        cleanText(session.positionType(), 50),
+                        session.status().name(),
+                        session.completedAt() == null ? "" : session.completedAt().toLocalDate().toString(),
+                        session.questionCount()
                 ))
                 .toList();
     }
