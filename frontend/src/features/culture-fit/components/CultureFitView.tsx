@@ -147,11 +147,11 @@ export function CultureFitView() {
       <section className={cn("flex flex-col gap-5", activeSession && "order-2 lg:order-1")}>
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
-              <span className="material-symbols-outlined text-[20px]">diversity_3</span>
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="material-symbols-outlined text-[18px]">diversity_3</span>
             </div>
             <div>
-              <h1 className="text-[20px] font-bold text-foreground">컬처핏 면접</h1>
+              <h1 className="text-xl font-bold text-foreground">컬처핏 면접</h1>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">
                 회사 문화 자료와 JD를 바탕으로 가치 정렬 질문과 피드백을 생성합니다.
               </p>
@@ -161,7 +161,7 @@ export function CultureFitView() {
 
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-foreground">새 세션 만들기</h2>
+            <h2 className="text-sm font-medium text-foreground">새 세션 만들기</h2>
             <span className="text-xs text-muted-foreground">{cultureLength}/5000</span>
           </div>
 
@@ -171,7 +171,7 @@ export function CultureFitView() {
               <input
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                className="h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-amber-500"
+                className="h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-primary"
                 placeholder="예: BlueHour"
               />
             </label>
@@ -182,14 +182,14 @@ export function CultureFitView() {
                 <input
                   value={cultureUrl}
                   onChange={(e) => setCultureUrl(e.target.value)}
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-amber-500"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-primary"
                   placeholder="https://..."
                 />
                 <button
                   type="button"
                   onClick={onScrape}
                   disabled={!cultureUrl.trim() || scrapeMutation.isPending}
-                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span className="material-symbols-outlined text-[18px]">
                     {scrapeMutation.isPending ? "progress_activity" : "travel_explore"}
@@ -211,7 +211,7 @@ export function CultureFitView() {
               <textarea
                 value={companyCultureText}
                 onChange={(e) => setCompanyCultureText(e.target.value)}
-                className="min-h-36 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-amber-500"
+                className="min-h-36 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-primary"
                 placeholder="팀 소개, 핵심 가치, 일하는 방식 등을 붙여넣으세요. 최소 100자 이상 필요합니다."
               />
             </label>
@@ -221,7 +221,7 @@ export function CultureFitView() {
               <textarea
                 value={jobDescriptionText}
                 onChange={(e) => setJobDescriptionText(e.target.value)}
-                className="min-h-24 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-amber-500"
+                className="min-h-24 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-primary"
                 placeholder="선택 입력"
               />
             </label>
@@ -231,7 +231,7 @@ export function CultureFitView() {
               <select
                 value={positionType}
                 onChange={(e) => setPositionType(e.target.value)}
-                className="h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-amber-500"
+                className="h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-primary"
               >
                 <option value="">선택 안 함</option>
                 {ALL_POSITIONS.map((position) => (
@@ -246,7 +246,7 @@ export function CultureFitView() {
               type="button"
               onClick={onCreate}
               disabled={!canCreate}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[18px]">
                 {isCreating ? "progress_activity" : "auto_awesome"}
@@ -265,7 +265,7 @@ export function CultureFitView() {
 
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-foreground">세션 이력</h2>
+            <h2 className="text-sm font-medium text-foreground">세션 이력</h2>
             <span className="text-xs text-muted-foreground">{sessions.length}개</span>
           </div>
           <div className="mt-3 flex flex-col gap-2">
@@ -274,7 +274,7 @@ export function CultureFitView() {
             ) : sessionsQuery.isError ? (
               <div className="rounded-lg border border-destructive/30 p-4 text-sm text-destructive">
                 <p>세션 이력을 불러오지 못했습니다.</p>
-                <button type="button" onClick={() => sessionsQuery.refetch()} className="mt-2 font-semibold underline">다시 시도</button>
+                <button type="button" onClick={() => sessionsQuery.refetch()} className="mt-2 font-medium underline">다시 시도</button>
               </div>
             ) : sessions.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
@@ -289,12 +289,12 @@ export function CultureFitView() {
                   className={cn(
                     "rounded-lg border p-3 text-left transition-colors",
                     activeSessionId === session.id
-                      ? "border-amber-500 bg-amber-500/5"
+                      ? "border-primary bg-primary/5"
                       : "border-border hover:bg-accent/50",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-semibold text-foreground">
+                    <span className="truncate text-sm font-medium text-foreground">
                       {sessionTitle(session)}
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
@@ -316,21 +316,21 @@ export function CultureFitView() {
         {sessionQuery.isError ? (
           <div className="rounded-xl border border-destructive/30 bg-card p-6 text-sm text-destructive">
             <p>세션 질문을 불러오지 못했습니다.</p>
-            <button type="button" onClick={() => sessionQuery.refetch()} className="mt-2 font-semibold underline">다시 시도</button>
+            <button type="button" onClick={() => sessionQuery.refetch()} className="mt-2 font-medium underline">다시 시도</button>
           </div>
         ) : !activeSession ? (
           <div className="flex min-h-[520px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card p-10 text-center">
             <span className="material-symbols-outlined text-5xl text-muted-foreground/40">
               psychology_alt
             </span>
-            <h2 className="mt-4 text-lg font-bold text-foreground">기업 문화 자료를 입력하세요</h2>
+            <h2 className="mt-4 text-xl font-bold text-foreground">기업 문화 자료를 입력하세요</h2>
             <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
               URL에서 가져온 텍스트를 확인한 뒤 질문을 생성하면 이 영역에서 답변 연습을 진행합니다.
             </p>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <div className="rounded-xl border border-amber-500/25 bg-card p-5">
+            <div className="rounded-xl border border-primary/25 bg-card p-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">
@@ -339,17 +339,17 @@ export function CultureFitView() {
                   <h2 className="mt-1 text-xl font-bold text-foreground">
                     {sessionTitle(activeSession)}
                   </h2>
-                  <p className="mt-1 text-xs text-amber-600">{activeSession.status === "COMPLETED" ? "완료한 세션의 피드백을 확인하세요" : "답변을 작성하고 피드백을 받아보세요"}</p>
+                  <p className="mt-1 text-xs text-primary">{activeSession.status === "COMPLETED" ? "완료한 세션의 피드백을 확인하세요" : "답변을 작성하고 피드백을 받아보세요"}</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                     {completedCount}/{questions.length} 피드백 완료
                   </span>
                   <button
                     type="button"
                     onClick={() => completeMutation.mutate(activeSession.id)}
                     disabled={!canComplete || completeMutation.isPending || activeSession.status === "COMPLETED"}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <span className="material-symbols-outlined text-[18px]">task_alt</span>
                     완료
@@ -420,11 +420,11 @@ function QuestionCard({
   const feedback = question.feedbackStatus === "COMPLETED" ? question.feedback : null;
 
   return (
-    <article className="flex flex-col rounded-xl border border-amber-500/20 bg-card p-5">
+    <article className="flex flex-col rounded-xl border border-primary/20 bg-card p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-600">
+            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
               {question.badge}
             </span>
             <span className="text-xs text-muted-foreground">출제 가능성 {question.likelihood}%</span>
@@ -438,7 +438,7 @@ function QuestionCard({
         </div>
         <span
           className={cn(
-            "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
+            "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
             question.feedbackStatus === "COMPLETED"
               ? "bg-teal/10 text-teal"
               : question.feedbackStatus === "FAILED"
@@ -455,12 +455,12 @@ function QuestionCard({
       </div>
 
       <div className={cn("mt-4 flex flex-col gap-3", isReadOnly && "order-2")}>
-        {isReadOnly && <p className="text-xs font-semibold text-muted-foreground">내 답변</p>}
+        {isReadOnly && <p className="text-xs font-medium text-muted-foreground">내 답변</p>}
         <textarea
           value={isReadOnly ? question.answerText ?? "" : draft}
           onChange={(e) => onDraftChange(e.target.value)}
           disabled={isReadOnly}
-          className="min-h-28 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-amber-500"
+          className="min-h-28 resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-6 outline-none transition-colors focus:border-primary"
           placeholder="답변을 입력하세요."
         />
         {!isReadOnly && <div className="flex flex-wrap gap-2">
@@ -468,7 +468,7 @@ function QuestionCard({
             type="button"
             onClick={onSubmit}
             disabled={isReadOnly || !draft.trim() || isSubmitting}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-600 px-3 text-sm font-semibold text-white transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[18px]">
               {isSubmitting ? "progress_activity" : "send"}
@@ -479,7 +479,7 @@ function QuestionCard({
             type="button"
             onClick={onFeedback}
             disabled={isReadOnly || !hasAnswer || isGenerating}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[18px]">
               {isGenerating ? "progress_activity" : "rate_review"}
@@ -498,8 +498,8 @@ function QuestionCard({
           <FeedbackBlock icon="thumb_up" title="강점" items={feedback.strengths} />
           {feedback.suggestedAnswer && (
             <div className="rounded-lg border border-border bg-background p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <span className="material-symbols-outlined text-[18px] text-amber-600">
+              <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <span className="material-symbols-outlined text-[18px] text-primary">
                   edit_note
                 </span>
                 개선 예시
@@ -528,8 +528,8 @@ function FeedbackBlock({
   if (!items.length) return null;
   return (
     <div className="rounded-lg border border-border bg-background p-4">
-      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-        <span className="material-symbols-outlined text-[18px] text-amber-600">{icon}</span>
+      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <span className="material-symbols-outlined text-[18px] text-primary">{icon}</span>
         {title}
       </div>
       <ul className="mt-2 space-y-1.5">

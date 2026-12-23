@@ -5,6 +5,6 @@ export default function SpeechInterviewRoute() {
 }
 
 export const metadata = {
-  title: "스피치 면접 | Bluehour",
+  title: "스피치 면접 | BlueHour",
   description: "TTS/STT 기반 실전 스피치 면접 연습",
 };

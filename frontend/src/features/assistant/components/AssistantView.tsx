@@ -25,7 +25,7 @@ export function AssistantView() {
   if (summary.isError) {
     return (
       <section className="rounded-xl border border-destructive/40 bg-destructive/5 p-5">
-        <p className="text-sm font-semibold text-destructive">AI 비서 데이터를 불러오지 못했습니다.</p>
+        <p className="text-sm font-medium text-destructive">AI 비서 데이터를 불러오지 못했습니다.</p>
         <p className="mt-1 text-sm text-muted-foreground">잠시 후 다시 시도해 주세요.</p>
       </section>
     );

@@ -52,7 +52,7 @@ function PastSessionCard({ session }: { session: SpeechInterviewSession }) {
     <button
       onClick={() => router.push(`/speech-interview/result?sessionId=${session.id}`)}
       className={cn(
-        "group flex w-full flex-col overflow-hidden rounded-xl border border-white/8 bg-white/[0.03] p-4 text-left transition-all hover:bg-white/[0.06] hover:border-white/15",
+        "group flex w-full flex-col overflow-hidden rounded-xl border border-white/8 bg-white/[0.03] p-4 text-left transition-colors hover:bg-white/[0.06] hover:border-white/15",
         "border-l-[3px]", cfg.border
       )}
     >
@@ -60,18 +60,18 @@ function PastSessionCard({ session }: { session: SpeechInterviewSession }) {
       <div className="mb-2.5 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <div className={cn("size-1.5 rounded-full", cfg.dot)} />
-          <span className={cn("text-[11px] font-semibold", cfg.text)}>{cfg.label}</span>
+          <span className={cn("text-xs font-medium", cfg.text)}>{cfg.label}</span>
         </div>
-        <span className="text-[10px] text-white/25">{formatDate(session.createdAt)}</span>
+        <span className="text-xs text-white/60">{formatDate(session.createdAt)}</span>
       </div>
 
       {/* 제목 */}
-      <p className="line-clamp-2 text-sm font-semibold leading-snug text-white/80">{session.title}</p>
+      <p className="line-clamp-2 text-sm font-medium leading-snug text-white/80">{session.title}</p>
 
       {/* 포지션 뱃지 */}
       <div className="mt-1.5 min-h-[18px]">
         {session.positionType && (
-          <span className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white/35">
+          <span className="rounded bg-white/[0.07] px-1.5 py-0.5 tabular-nums text-xs font-medium text-white/60">
             {session.positionType}
           </span>
         )}
@@ -81,7 +81,7 @@ function PastSessionCard({ session }: { session: SpeechInterviewSession }) {
       <div className="mt-3">
         <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
           <div
-            className={cn("h-full rounded-full transition-all duration-300", cfg.bar)}
+            className={cn("h-full rounded-full transition-[width] duration-300", cfg.bar)}
             style={{ width: `${Math.max(progressPct, answeredCount > 0 ? 3 : 0)}%` }}
           />
         </div>
@@ -89,8 +89,8 @@ function PastSessionCard({ session }: { session: SpeechInterviewSession }) {
 
       {/* 하단 */}
       <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.05] pt-2.5">
-        <span className="text-[11px] tabular-nums text-white/30">{answeredCount}/{totalCount} 답변</span>
-        <span className={cn("text-[11px] font-semibold", cfg.text)}>
+        <span className="text-xs tabular-nums text-white/60">{answeredCount}/{totalCount} 답변</span>
+        <span className={cn("text-xs font-medium", cfg.text)}>
           {session.status === "COMPLETED" ? "결과 보기 →" : "진행 내용 보기 →"}
         </span>
       </div>
@@ -129,19 +129,19 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
     <div className="flex min-h-screen flex-col items-center justify-center gap-8 px-6 py-12">
       {/* 헤더 */}
       <div className="text-center">
-        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-blue-500/15">
+        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-xl bg-blue-500/15">
           <span className="material-symbols-outlined text-3xl text-blue-400">record_voice_over</span>
         </div>
         <h1 className="text-2xl font-bold text-white">스피치 면접</h1>
-        <p className="mt-2 text-sm text-white/45">
+        <p className="mt-2 text-sm text-white/60">
           생성된 질문으로 AI 면접관과 말하며 답변을 연습합니다.
         </p>
       </div>
 
       {/* ── STEP 1: 세션 선택 ── */}
       <div className="w-full max-w-md">
-        <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/40">
-          <span className="flex size-4 items-center justify-center rounded-full bg-blue-500/30 text-[10px] font-bold text-blue-400">1</span>
+        <p className="mb-3 flex items-center gap-2 text-xs font-medium text-white/60">
+          <span className="flex size-4 items-center justify-center rounded-full bg-blue-500/30 text-xs font-bold text-blue-400">1</span>
           면접 세션 선택
         </p>
 
@@ -154,17 +154,17 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
         ) : isError ? (
           <div className="rounded-xl border border-red-400/30 p-6 text-center">
             <p className="text-sm text-white/70">면접 세션을 불러오지 못했습니다.</p>
-            <button type="button" onClick={() => void refetch()} className="mt-3 text-sm font-semibold text-blue-300 underline">다시 시도</button>
+            <button type="button" onClick={() => void refetch()} className="mt-3 text-sm font-medium text-blue-300 underline">다시 시도</button>
           </div>
         ) : readySessions.length === 0 ? (
           <div className="rounded-xl border border-dashed border-white/10 p-6 text-center">
-            <p className="text-sm text-white/40">면접 연습 가능한 세션이 없습니다.</p>
-            <p className="mt-1 text-xs text-white/45">텍스트 면접에서 이력서를 선택하고 질문을 먼저 생성해 주세요.</p>
+            <p className="text-sm text-white/60">면접 연습 가능한 세션이 없습니다.</p>
+            <p className="mt-1 text-xs text-white/60">텍스트 면접에서 이력서를 선택하고 질문을 먼저 생성해 주세요.</p>
             <Link
               href="/resume-analyzer/practice"
-              className="mt-4 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-blue-500 px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-400"
+              className="mt-4 inline-flex h-9 max-md:h-11 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white transition-colors hover:bg-blue-400"
             >
-              <span className="material-symbols-outlined text-base">upload_file</span>
+              <span className="material-symbols-outlined text-[18px]">upload_file</span>
               질문 생성하기
             </Link>
           </div>
@@ -175,7 +175,7 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
                 key={s.id}
                 onClick={() => setSelectedId(s.id)}
                 className={cn(
-                  "w-full rounded-xl border px-4 py-3 text-left transition-all",
+                  "w-full rounded-lg border px-4 py-3 text-left transition-colors",
                   selectedId === s.id
                     ? "border-blue-500/50 bg-blue-500/10 ring-1 ring-blue-500/30"
                     : "border-white/8 bg-white/[0.03] hover:bg-white/[0.06]"
@@ -183,13 +183,13 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-white/90">{s.title}</p>
-                    <p className="mt-0.5 text-xs text-white/40">
+                    <p className="truncate text-sm font-medium text-white/90">{s.title}</p>
+                    <p className="mt-0.5 text-xs text-white/60">
                       {s.positionType ?? "포지션 미지정"} · AI 대화형 면접
                     </p>
                   </div>
                   {selectedId === s.id && (
-                    <span className="material-symbols-outlined shrink-0 text-sm text-blue-400">check_circle</span>
+                    <span className="material-symbols-outlined shrink-0 text-[18px] text-blue-400">check_circle</span>
                   )}
                 </div>
               </button>
@@ -203,15 +203,15 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
         disabled={!canStart}
         onClick={handleStart}
         className={cn(
-          "w-full max-w-md rounded-xl py-4 text-sm font-bold transition-all duration-200",
+          "w-full max-w-md rounded-lg py-4 text-sm font-bold transition-colors",
           canStart
-            ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500 hover:shadow-blue-500/40"
-            : "cursor-not-allowed bg-white/5 text-white/20"
+            ? "bg-blue-600 text-white hover:bg-blue-700"
+            : "cursor-not-allowed bg-white/5 text-white/60"
         )}
       >
         {isCreatingSession ? (
           <span className="flex items-center justify-center gap-2">
-            <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+            <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
             세션 생성 중...
           </span>
         ) : !selected ? (
@@ -225,11 +225,11 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
       {(isPastLoading || pastSessions.length > 0) && (
         <div className="w-full max-w-md">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-white/40">
+            <p className="text-xs font-medium text-white/60">
               과거 스피치 면접 이력
             </p>
             {pastSessions.length > 0 && (
-              <span className="text-xs text-white/25">{pastSessions.length}개</span>
+              <span className="text-xs text-white/60">{pastSessions.length}개</span>
             )}
           </div>
 
@@ -252,18 +252,18 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
       {/* ── 온보딩 오버레이 (첫 방문 시) ── */}
       {showOnboarding && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm px-6">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[var(--speech-panel)] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-lg border border-white/10 bg-[var(--speech-panel)] p-6 shadow-2xl">
             {/* 헤더 */}
             <div className="mb-5 text-center">
-              <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-blue-500/15">
+              <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-xl bg-blue-500/15">
                 <span className="material-symbols-outlined text-2xl text-blue-400">record_voice_over</span>
               </div>
-              <h2 className="text-lg font-bold text-white">스피치 면접 가이드</h2>
-              <p className="mt-1 text-xs text-white/45">실전처럼 말하며 AI 코칭을 받아보세요</p>
+              <h2 className="text-xl font-bold text-white">스피치 면접 가이드</h2>
+              <p className="mt-1 text-xs text-white/60">실전처럼 말하며 AI 코칭을 받아보세요</p>
             </div>
 
             {/* 진행 단계 */}
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-white/30">이렇게 진행돼요</p>
+            <p className="mb-3 text-xs font-medium text-white/60">이렇게 진행돼요</p>
             <div className="mb-5 space-y-3">
               {[
                 {
@@ -286,30 +286,30 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
                 },
               ].map(({ step, title, desc, icon }) => (
                 <div key={step} className="flex items-start gap-3">
-                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-[10px] font-bold text-blue-400">
+                  <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-xs font-bold text-blue-400">
                     {step}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[14px] text-white/40">{icon}</span>
-                      <p className="text-xs font-semibold text-white/80">{title}</p>
+                      <span className="material-symbols-outlined text-[18px] text-white/60">{icon}</span>
+                      <p className="text-xs font-medium text-white/80">{title}</p>
                     </div>
-                    <p className="mt-0.5 text-[11px] leading-snug text-white/40">{desc}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-white/60">{desc}</p>
                   </div>
                 </div>
               ))}
             </div>
 
             {/* 팁 */}
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-white/30">시작 전 팁</p>
+            <p className="mb-3 text-xs font-medium text-white/60">시작 전 팁</p>
             <div className="mb-6 space-y-2 rounded-xl border border-white/6 bg-white/[0.03] p-3">
               {[
                 { icon: "sensors", text: "조용한 환경에서 진행하세요" },
                 { icon: "timer", text: "질문당 약 2분의 답변 시간이 주어집니다" },
               ].map(({ icon, text }) => (
                 <div key={text} className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[14px] text-white/30">{icon}</span>
-                  <p className="text-[11px] text-white/50">{text}</p>
+                  <span className="material-symbols-outlined text-[18px] text-white/60">{icon}</span>
+                  <p className="text-xs text-white/60">{text}</p>
                 </div>
               ))}
             </div>
@@ -317,7 +317,7 @@ export function InterviewIntro({ onStart, isCreatingSession }: Props) {
             {/* CTA */}
             <button
               onClick={dismissOnboarding}
-              className="w-full rounded-xl bg-blue-600 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 hover:shadow-blue-500/40"
+              className="w-full rounded-lg bg-blue-600 py-3 text-sm font-bold text-white transition-colors hover:bg-blue-700"
             >
               확인했습니다
             </button>

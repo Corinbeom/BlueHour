@@ -88,7 +88,7 @@ function ChartTooltip({
 
   return (
     <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-      <p className="mb-1 font-semibold text-foreground">{d.badge}</p>
+      <p className="mb-1 font-medium text-foreground">{d.badge}</p>
       <p className="text-muted-foreground">
         연습률 <span className="font-bold text-primary">{d.practiceRate}%</span>
         <span className="ml-1 text-muted-foreground">
@@ -96,7 +96,7 @@ function ChartTooltip({
         </span>
       </p>
       <p className="text-muted-foreground">
-        강점 <span className="font-bold text-emerald-500">{d.avgStrengths}</span>개
+        강점 <span className="font-bold text-teal">{d.avgStrengths}</span>개
         {" / "}
         개선점 <span className="font-bold text-rose-500">{d.avgImprovements}</span>개
       </p>

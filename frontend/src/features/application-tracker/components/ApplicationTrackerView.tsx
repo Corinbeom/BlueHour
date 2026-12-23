@@ -19,6 +19,7 @@ import type {
   RecruitmentEntry,
   RecruitmentStep,
 } from "../api/types";
+import { RECRUITMENT_STEPS, stepColor, stepLabel } from "../recruitmentStep";
 import { useRecruitmentEntries } from "../hooks/useRecruitmentEntries";
 import { useRecruitmentEntryNotes } from "../hooks/useRecruitmentEntryNotes";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 type ColumnKey = "APPLIED" | "IN_REVIEW" | "INTERVIEWING" | "FINAL";
 
@@ -86,11 +88,21 @@ function mapStepToColumn(step: RecruitmentStep): ColumnKey {
   }
 }
 
-const COLUMN_META: Record<ColumnKey, { title: string; dotColor: string; borderColor: string }> = {
-  APPLIED:     { title: "지원 완료", dotColor: "bg-primary",      borderColor: "border-l-primary" },
-  IN_REVIEW:   { title: "전형 진행", dotColor: "bg-blue-500",     borderColor: "border-l-blue-500" },
-  INTERVIEWING:{ title: "면접",     dotColor: "bg-amber-500",    borderColor: "border-l-amber-500" },
-  FINAL:       { title: "결과",     dotColor: "bg-emerald-500",  borderColor: "border-l-emerald-500" },
+const COLUMNS: ColumnKey[] = ["APPLIED", "IN_REVIEW", "INTERVIEWING", "FINAL"];
+// 모바일은 한 단계씩 보여준다. 처음에는 가장 급한 단계부터 연다.
+const MOBILE_PRIORITY: ColumnKey[] = ["INTERVIEWING", "IN_REVIEW", "APPLIED", "FINAL"];
+
+function appliedDateLabel(isoDate: string) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const date = `${month}월 ${day}일 지원`;
+  return year === new Date().getFullYear() ? date : `${year}년 ${date}`;
+}
+
+const COLUMN_META: Record<ColumnKey, { title: string; color: string }> = {
+  APPLIED:      { title: "지원 완료", color: stepColor("APPLIED") },
+  IN_REVIEW:    { title: "전형 진행", color: stepColor("DOC_PASSED") },
+  INTERVIEWING: { title: "면접", color: stepColor("INTERVIEWING") },
+  FINAL:        { title: "결과", color: stepColor("OFFERED") },
 };
 
 // "결과" 칸은 합격/불합격을 사용자가 고르므로 기본 단계가 없다.
@@ -102,27 +114,6 @@ function defaultStepForColumn(key: Exclude<ColumnKey, "FINAL">): RecruitmentStep
   }
 }
 
-function toKoreanStep(step: RecruitmentStep) {
-  switch (step) {
-    case "READY": return "준비";
-    case "APPLIED": return "지원";
-    case "DOC_PASSED": return "서류 합격";
-    case "TEST_PHASE": return "테스트";
-    case "INTERVIEWING": return "면접";
-    case "OFFERED": return "최종 합격";
-    case "REJECTED": return "불합격";
-  }
-}
-
-function stepBorderColor(step: RecruitmentStep) {
-  switch (step) {
-    case "OFFERED": return "border-l-teal";
-    case "INTERVIEWING": return "border-l-amber-500";
-    case "REJECTED": return "border-l-destructive";
-    default: return "border-l-primary";
-  }
-}
-
 export function ApplicationTrackerView() {
   const qc = useQueryClient();
   const { data: entries = [], isLoading, error } = useRecruitmentEntries();
@@ -131,7 +122,7 @@ export function ApplicationTrackerView() {
   const [pendingResult, setPendingResult] = useState<RecruitmentEntry | null>(null);
   const [focusNotes, setFocusNotes] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [isPlatformsOpen, setIsPlatformsOpen] = useState(false);
+  const [pickedColumn, setPickedColumn] = useState<ColumnKey | null>(null);
 
   const grouped = useMemo(() => {
     const init: Record<ColumnKey, RecruitmentEntry[]> = {
@@ -166,9 +157,12 @@ export function ApplicationTrackerView() {
     mutationFn: async (input: { id: number; step: RecruitmentStep }) => {
       return await updateRecruitmentEntryStep(input);
     },
-    onSuccess: async () => {
+    onSuccess: async (_, { id, step }) => {
+      const company = entries.find((e) => e.id === id)?.companyName;
+      toast.success(`${company ? `${company}: ` : ""}‘${stepLabel(step)}’ 단계로 옮겼어요`);
       await qc.invalidateQueries({ queryKey: ["recruitmentEntries"] });
     },
+    onError: () => toast.error("단계를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요."),
   });
 
   const deleteMutation = useMutation({
@@ -197,22 +191,38 @@ export function ApplicationTrackerView() {
     stepMutation.mutate({ id: entryId, step: defaultStepForColumn(column) });
   }
 
+  const mobileColumn =
+    pickedColumn ?? MOBILE_PRIORITY.find((key) => grouped[key].length > 0) ?? "APPLIED";
+  const activeCount = entries.length - grouped.FINAL.length;
+
+  function openAdd() {
+    createMutation.reset();
+    setIsAddOpen(true);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {/* ── Hero ── */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-bold text-foreground">지원 현황</h1>
+          <h1 className="text-2xl font-bold text-foreground">지원 현황</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            드래그로 단계를 옮기고, 카드 클릭으로 상세를 편집할 수 있어요.
+            {entries.length > 0 ? (
+              <>
+                전체 {entries.length}곳 중 {activeCount}곳 진행 중
+                <span className="max-md:hidden"> · 카드를 끌어 단계를 옮길 수 있어요</span>
+              </>
+            ) : (
+              "지원한 회사와 전형 단계를 한곳에서 관리해요"
+            )}
           </p>
         </div>
         <button
           type="button"
-          onClick={() => { createMutation.reset(); setIsAddOpen(true); }}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
+          onClick={openAdd}
+          className="inline-flex justify-center min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          <span className="material-symbols-outlined text-sm">add_circle</span>
+          <span className="material-symbols-outlined text-[18px]">add_circle</span>
           지원 추가
         </button>
       </div>
@@ -226,101 +236,99 @@ export function ApplicationTrackerView() {
         </div>
       )}
 
-      {/* ── Stats strip ── */}
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { label: "총 지원", value: entries.length, icon: "description", iconCls: "text-primary bg-primary/10" },
-          { label: "면접", value: grouped.INTERVIEWING.length, icon: "event", iconCls: "text-amber-600 bg-amber-500/10" },
-          { label: "오퍼", value: entries.filter((e) => e.step === "OFFERED").length, icon: "workspace_premium", iconCls: "text-teal bg-teal/10" },
-        ].map((stat) => (
-          <div key={stat.label} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
-            <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", stat.iconCls)}>
-              <span className="material-symbols-outlined text-[20px]">{stat.icon}</span>
-            </div>
-            <div>
-              <p className="text-xl font-bold leading-none text-foreground">{stat.value}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
-            </div>
+      {!isLoading && !error && entries.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border px-6 py-16 text-center">
+          <div>
+            <p className="text-base font-medium text-foreground">아직 등록한 지원이 없어요</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              지원한 회사를 추가하면 단계별로 모아서 볼 수 있어요.
+            </p>
           </div>
-        ))}
-      </div>
-
-      {/* ── 지원하러 가기 ── */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <button
-          type="button"
-          onClick={() => setIsPlatformsOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between px-5 py-3.5"
-        >
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-sm text-primary">link</span>
-            <span className="text-sm font-semibold text-foreground">지원하러 가기</span>
-          </div>
-          <span
-            className={cn(
-              "material-symbols-outlined text-xl text-muted-foreground transition-transform",
-              isPlatformsOpen && "rotate-180"
-            )}
-          >
-            expand_more
-          </span>
-        </button>
-        {isPlatformsOpen && (
-          <div className="grid grid-cols-4 gap-3 border-t border-border px-5 py-4 sm:grid-cols-7">
-            {JOB_PLATFORMS.map((platform) => (
-              <a
-                key={platform.key}
-                href={platform.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col items-center gap-2 rounded-lg p-2 transition-all hover:-translate-y-0.5 hover:bg-muted/50"
+          <Button variant="outline" className="min-h-11 px-4" onClick={openAdd}>
+            첫 지원 추가하기
+          </Button>
+        </div>
+      ) : (!error || entries.length > 0) && (
+        <div className="flex flex-col gap-4">
+          {/* 모바일 단계 전환 */}
+          <div className="grid grid-cols-4 rounded-xl border border-border bg-card p-1 md:hidden" role="group" aria-label="전형 단계">
+            {COLUMNS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={mobileColumn === key}
+                onClick={() => setPickedColumn(key)}
+                className={cn(
+                  "flex min-h-12 flex-col items-center justify-center rounded-lg text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  mobileColumn === key ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground"
+                )}
               >
-                <PlatformLogo src={platform.logo} name={platform.name} platformKey={platform.key} />
-                <span className="text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-                  {platform.name}
-                </span>
-              </a>
+                <span className="text-sm font-bold tabular-nums">{grouped[key].length}</span>
+                {COLUMN_META[key].title}
+              </button>
             ))}
           </div>
-        )}
-      </div>
 
-      {/* ── Kanban board ── */}
-      <section className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {(["APPLIED", "IN_REVIEW", "INTERVIEWING", "FINAL"] as const).map((key) => (
-          <KanbanColumn
-            key={key}
-            columnKey={key}
-            count={grouped[key].length}
-            isDragOver={dragOver === key}
-            onDragOver={() => setDragOver(key)}
-            onDragLeave={() => setDragOver(null)}
-            onDrop={(entryId) => { setDragOver(null); handleDrop(key, entryId); }}
-          >
-            {isLoading ? (
-              <div className="flex h-16 items-center justify-center rounded-xl border border-dashed border-border">
-                <p className="text-xs text-muted-foreground">불러오는 중...</p>
-              </div>
-            ) : grouped[key].length === 0 ? (
-              <EmptySlot />
-            ) : (
-              grouped[key].map((e) => (
-                <KanbanCard
-                  key={e.id}
-                  id={e.id}
-                  company={e.companyName}
-                  role={e.position}
-                  step={e.step}
-                  appliedDate={e.appliedDate ?? null}
-                  onStepChange={(step) => stepMutation.mutate({ id: e.id, step })}
-                  onDragStart={(id) => void id}
-                  onOpenDetails={() => openDetails(e)}
-                  onOpenNotes={() => openDetails(e, true)}
-                />
-              ))
-            )}
-          </KanbanColumn>
-        ))}
+          {/* ── Kanban board ── */}
+          <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {COLUMNS.map((key) => (
+              <KanbanColumn
+                key={key}
+                columnKey={key}
+                count={grouped[key].length}
+                hiddenOnMobile={mobileColumn !== key}
+                isDragOver={dragOver === key}
+                onDragOver={() => setDragOver(key)}
+                onDragLeave={() => setDragOver(null)}
+                onDrop={(entryId) => { setDragOver(null); handleDrop(key, entryId); }}
+              >
+                {isLoading ? (
+                  <div className="flex h-16 items-center justify-center rounded-xl border border-dashed border-border">
+                    <p className="text-xs text-muted-foreground">불러오는 중...</p>
+                  </div>
+                ) : grouped[key].length === 0 ? (
+                  <EmptySlot />
+                ) : (
+                  grouped[key].map((e) => (
+                    <KanbanCard
+                      key={e.id}
+                      id={e.id}
+                      company={e.companyName}
+                      role={e.position}
+                      step={e.step}
+                      appliedDate={e.appliedDate ?? null}
+                      onStepChange={(step) => stepMutation.mutate({ id: e.id, step })}
+                      onDragStart={(id) => void id}
+                      onOpenDetails={() => openDetails(e)}
+                      onOpenNotes={() => openDetails(e, true)}
+                    />
+                  ))
+                )}
+              </KanbanColumn>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── 채용 사이트 ── */}
+      <section className="border-t border-border pt-5" aria-labelledby="job-sites">
+        <h2 id="job-sites" className="text-sm font-medium text-foreground">채용 사이트에서 공고 찾기</h2>
+        <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-7">
+          {JOB_PLATFORMS.map((platform) => (
+            <a
+              key={platform.key}
+              href={platform.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col items-center gap-2 rounded-lg p-2 transition-colors hover:bg-muted/50"
+            >
+              <PlatformLogo src={platform.logo} name={platform.name} platformKey={platform.key} />
+              <span className="text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+                {platform.name}
+              </span>
+            </a>
+          ))}
+        </div>
       </section>
 
       {pendingResult && (
@@ -380,6 +388,7 @@ export function ApplicationTrackerView() {
 function KanbanColumn({
   columnKey,
   count,
+  hiddenOnMobile,
   children,
   isDragOver,
   onDragOver,
@@ -388,6 +397,7 @@ function KanbanColumn({
 }: {
   columnKey: ColumnKey;
   count: number;
+  hiddenOnMobile: boolean;
   children: React.ReactNode;
   isDragOver: boolean;
   onDragOver: () => void;
@@ -396,18 +406,21 @@ function KanbanColumn({
 }) {
   const meta = COLUMN_META[columnKey];
   return (
-    <div className="flex min-h-[480px] flex-col gap-3">
+    <section
+      aria-label={meta.title}
+      className={cn("flex flex-col gap-3 md:min-h-[360px]", hiddenOnMobile && "max-md:hidden")}
+    >
       {/* Column header */}
-      <div className="flex items-center gap-2 px-1">
-        <div className={cn("size-2 rounded-full", meta.dotColor)} />
-        <span className="text-sm font-semibold text-foreground">{meta.title}</span>
+      <div className="flex items-center gap-2 px-1 max-md:hidden">
+        <div className="size-2 rounded-full" style={{ background: meta.color }} />
+        <span className="text-sm font-medium text-foreground">{meta.title}</span>
         <span className="ml-auto text-xs text-muted-foreground">{count}</span>
       </div>
 
       {/* Drop zone */}
       <div
         className={cn(
-          "flex flex-1 flex-col gap-2.5 rounded-xl p-1 transition-all",
+          "flex flex-1 flex-col gap-2.5 rounded-xl p-1 transition-colors",
           isDragOver && "bg-primary/5 ring-2 ring-primary/20"
         )}
         onDragOver={(e) => { e.preventDefault(); onDragOver(); }}
@@ -421,7 +434,7 @@ function KanbanColumn({
       >
         {children}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -449,11 +462,7 @@ function KanbanCard({
 }) {
   return (
     <div
-      className={cn(
-        "group cursor-grab overflow-hidden rounded-xl border border-border bg-card transition-colors hover:bg-accent/30",
-        "border-l-[3px]",
-        stepBorderColor(step)
-      )}
+      className="group cursor-grab overflow-hidden rounded-xl border border-border bg-card transition-colors hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       draggable
       role="button"
       tabIndex={0}
@@ -474,40 +483,35 @@ function KanbanCard({
       <div className="flex flex-col gap-2.5 px-4 py-3.5">
         {/* Company + role */}
         <div>
-          <p className="text-[15px] font-semibold leading-tight text-foreground">{company}</p>
+          <p className="text-base font-medium leading-tight text-foreground">{company}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{role}</p>
         </div>
 
         {/* Applied date */}
         {appliedDate && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="material-symbols-outlined text-sm">calendar_today</span>
-            {appliedDate}
-          </div>
+          <p className="text-xs tabular-nums text-muted-foreground">{appliedDateLabel(appliedDate)}</p>
         )}
 
         {/* Step selector + notes */}
         <div className="flex items-center justify-between gap-2">
+          <span className="size-2 shrink-0 rounded-full" style={{ background: stepColor(step) }} aria-hidden="true" />
           <select
+            aria-label={`${company} 전형 단계`}
             value={step}
             onChange={(e) => onStepChange(e.target.value as RecruitmentStep)}
             onPointerDown={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className="h-7 flex-1 rounded-full border border-border bg-background px-2.5 text-[12px] font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
+            className="h-7 max-md:h-11 flex-1 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
           >
-            <option value="READY">준비</option>
-            <option value="APPLIED">지원</option>
-            <option value="DOC_PASSED">서류 합격</option>
-            <option value="TEST_PHASE">테스트</option>
-            <option value="INTERVIEWING">면접</option>
-            <option value="OFFERED">최종 합격</option>
-            <option value="REJECTED">불합격</option>
+            {RECRUITMENT_STEPS.map((s) => (
+              <option key={s.value} value={s.value}>{s.label}</option>
+            ))}
           </select>
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onOpenNotes(); }}
-            className="-m-2 flex items-center rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            className="-m-2 flex items-center justify-center rounded-md p-2 max-md:size-11 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             aria-label={`${company} 메모`}
           >
             <span className="material-symbols-outlined text-[18px]">sticky_note_2</span>
@@ -647,12 +651,12 @@ function EntryDetailsModal({
       <DialogOverlay className="bg-black/50 backdrop-blur-sm" />
       <DialogPrimitive.Popup
         initialFocus={focusNotes ? noteInputRef : undefined}
-        className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[min(560px,calc(100%-24px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-background p-6 shadow-2xl outline-none"
+        className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[min(560px,calc(100%-24px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-background p-6 shadow-2xl outline-none"
       >
         {/* Modal header */}
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <DialogTitle className="mb-2 font-mono text-[10px] font-normal uppercase tracking-widest text-muted-foreground">
+            <DialogTitle className="mb-2 text-xs font-normal text-muted-foreground">
               지원 상세
             </DialogTitle>
             <div className="flex flex-col gap-2">
@@ -661,7 +665,7 @@ function EntryDetailsModal({
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="회사명"
                 aria-label="회사명"
-                className="text-[15px] font-bold"
+                className="text-base font-bold"
               />
               <Input
                 value={position}
@@ -672,13 +676,13 @@ function EntryDetailsModal({
             </div>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="닫기">
-            <span className="material-symbols-outlined">close</span>
+            <span className="material-symbols-outlined text-[18px]">close</span>
           </Button>
         </div>
 
         {justSaved && (
-          <div className="mb-4 flex items-center gap-2 rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 text-sm font-semibold text-teal">
-            <span className="material-symbols-outlined text-lg">check_circle</span>
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-teal/30 bg-teal/10 px-4 py-3 text-sm font-medium text-teal">
+            <span className="material-symbols-outlined text-[18px]">check_circle</span>
             저장 완료
           </div>
         )}
@@ -686,7 +690,7 @@ function EntryDetailsModal({
         {/* 2x2 info grid */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="rounded-xl border border-border bg-card p-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">지원일</p>
+            <p className="mb-2 text-xs text-muted-foreground">지원일</p>
             <input
               type="date"
               value={appliedDate}
@@ -698,15 +702,15 @@ function EntryDetailsModal({
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">현재 단계</p>
+            <p className="mb-2 text-xs text-muted-foreground">현재 단계</p>
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-lg text-muted-foreground">timeline</span>
-              <p className="text-sm font-bold text-foreground">{toKoreanStep(entry.step)}</p>
+              <span className="material-symbols-outlined text-[18px] text-muted-foreground">timeline</span>
+              <p className="text-sm font-bold text-foreground">{stepLabel(entry.step)}</p>
             </div>
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">플랫폼</p>
+            <p className="mb-2 text-xs text-muted-foreground">플랫폼</p>
             <select
               value={platformType}
               onChange={(e) => setPlatformType(e.target.value as PlatformType)}
@@ -720,7 +724,7 @@ function EntryDetailsModal({
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">외부 ID</p>
+            <p className="mb-2 text-xs text-muted-foreground">외부 ID</p>
             <Input
               value={externalId}
               onChange={(e) => setExternalId(e.target.value)}
@@ -732,19 +736,15 @@ function EntryDetailsModal({
 
         {/* 단계 변경 */}
         <div className="mt-4 rounded-xl border border-border bg-card p-4">
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">단계 변경</p>
+          <p className="mb-2 text-xs text-muted-foreground">단계 변경</p>
           <select
             value={entry.step}
             onChange={(e) => onStepChange(entry.id, e.target.value as RecruitmentStep)}
             className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm font-medium text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-ring"
           >
-            <option value="READY">준비</option>
-            <option value="APPLIED">지원</option>
-            <option value="DOC_PASSED">서류 합격</option>
-            <option value="TEST_PHASE">테스트</option>
-            <option value="INTERVIEWING">면접</option>
-            <option value="OFFERED">최종 합격</option>
-            <option value="REJECTED">불합격</option>
+            {RECRUITMENT_STEPS.map((s) => (
+              <option key={s.value} value={s.value}>{s.label}</option>
+            ))}
           </select>
           <p className="mt-2 text-xs text-muted-foreground">
             카드 드래그로도 이동할 수 있어요.
@@ -755,8 +755,8 @@ function EntryDetailsModal({
         <div className="mt-4 rounded-xl border border-border bg-card p-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-lg text-muted-foreground">sticky_note_2</span>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">메모</p>
+              <span className="material-symbols-outlined text-[18px] text-muted-foreground">sticky_note_2</span>
+              <p className="text-xs text-muted-foreground">메모</p>
             </div>
             <span className="text-xs text-muted-foreground">
               {notesQuery.isLoading ? "..." : `${notes.length}개`}
@@ -804,7 +804,7 @@ function EntryDetailsModal({
                 >
                   <div className="min-w-0">
                     <p className="whitespace-pre-wrap break-words text-sm text-foreground">{n.content}</p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {n.createdAt ? n.createdAt.slice(0, 19).replace("T", " ") : ""}
                     </p>
                   </div>
@@ -816,7 +816,7 @@ function EntryDetailsModal({
                     className="shrink-0 text-muted-foreground hover:text-destructive"
                     aria-label="메모 삭제"
                   >
-                    <span className="material-symbols-outlined text-lg">delete</span>
+                    <span className="material-symbols-outlined text-[18px]">delete</span>
                   </Button>
                 </div>
               ))
@@ -832,7 +832,7 @@ function EntryDetailsModal({
             disabled={isDeleting || saveMutation.isPending}
             className="gap-2 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
-            <span className="material-symbols-outlined text-sm">
+            <span className="material-symbols-outlined text-[18px]">
               {isDeleting ? "progress_activity" : "delete"}
             </span>
             {isDeleting ? "삭제 중..." : "지원 삭제"}
@@ -842,7 +842,7 @@ function EntryDetailsModal({
             <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || isDeleting} className="gap-2">
             {saveMutation.isPending ? (
               <>
-                <span className="material-symbols-outlined animate-spin text-lg">progress_activity</span>
+                <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
                 저장 중...
               </>
             ) : "저장"}
@@ -900,12 +900,12 @@ function AddEntryModal({
     >
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <div
-        className="relative z-10 w-[min(560px,calc(100%-24px))] rounded-2xl border border-border bg-background p-6 shadow-2xl"
+        className="relative z-10 w-[min(560px,calc(100%-24px))] rounded-xl border border-border bg-background p-6 shadow-2xl"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1 text-xs text-muted-foreground">
               지원 추가
             </p>
             <h3 className="text-xl font-bold text-foreground">새로운 지원을 기록해요</h3>
@@ -914,7 +914,7 @@ function AddEntryModal({
             </p>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="닫기">
-            <span className="material-symbols-outlined">close</span>
+            <span className="material-symbols-outlined text-[18px]">close</span>
           </Button>
         </div>
 
@@ -924,7 +924,7 @@ function AddEntryModal({
             { label: "포지션", placeholder: "예: 백엔드 엔지니어", value: position, onChange: setPosition },
           ].map(({ label, placeholder, value, onChange }) => (
             <div key={label}>
-              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <p className="mb-1.5 text-xs text-muted-foreground">
                 {label}
               </p>
               <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
@@ -932,7 +932,7 @@ function AddEntryModal({
           ))}
 
           <div>
-            <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1.5 text-xs text-muted-foreground">
               지원일
             </p>
             <input
@@ -945,7 +945,7 @@ function AddEntryModal({
           </div>
 
           <div>
-            <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1.5 text-xs text-muted-foreground">
               지원 플랫폼
             </p>
             <select
@@ -989,7 +989,7 @@ function PlatformLogo({ src, name }: { src: string; name: string; platformKey: s
     );
   }
   return (
-    <div className="flex size-10 items-center justify-center">
+    <div className="flex size-10 items-center justify-center overflow-hidden rounded-lg dark:bg-white">
       <Image
         src={src}
         alt={`${name} 로고`}
@@ -1006,7 +1006,7 @@ function PlatformLogo({ src, name }: { src: string; name: string; platformKey: s
 function EmptySlot() {
   return (
     <div className="flex h-20 items-center justify-center rounded-xl border border-dashed border-border">
-      <p className="text-xs text-muted-foreground/40">비어있음</p>
+      <p className="text-xs text-muted-foreground">아직 없어요</p>
     </div>
   );
 }

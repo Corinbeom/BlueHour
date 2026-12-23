@@ -11,22 +11,27 @@ import { Analytics } from "@vercel/analytics/react";
 
 const notoSansKR = Noto_Sans_KR({
   variable: "--font-noto-kr",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "700"],
   display: "swap",
   preload: false,
 });
 
 export const metadata: Metadata = {
-  title: "Bluehour",
+  title: "BlueHour",
   description: "Before Your Sunrise — AI 기반 이력서 분석, CS 퀴즈, 지원 현황 관리 플랫폼",
   metadataBase: new URL("https://bluehour.my"),
   openGraph: {
-    title: "Bluehour",
+    title: "BlueHour",
     description: "Before Your Sunrise, 당신의 아침이 시작되는 곳",
-    siteName: "Bluehour",
+    siteName: "BlueHour",
     url: "https://bluehour.my",
   },
 };
+
+// <link>로 불러오면 아이콘 기본 크기(24px)가 text-* 유틸리티를 모두 덮으므로 base 레이어로 불러온다.
+// globals.css의 외부 @import는 프로덕션 빌드에서 빠지므로 여기에 둔다.
+const ICON_FONT_CSS =
+  '@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1") layer(base);';
 
 export default function RootLayout({
   children,
@@ -36,10 +41,7 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1"
-        />
+        <style dangerouslySetInnerHTML={{ __html: ICON_FONT_CSS }} />
       </head>
       <body
         className={`${GeistSans.variable} ${GeistMono.variable} ${notoSansKR.variable} antialiased`}

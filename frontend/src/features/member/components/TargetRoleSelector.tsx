@@ -37,9 +37,10 @@ type Props = {
   value: string[];
   onChange: (roles: string[]) => void;
   disabled?: boolean;
+  description?: string;
 };
 
-export function TargetRoleSelector({ value, onChange, disabled = false }: Props) {
+export function TargetRoleSelector({ value, onChange, disabled = false, description }: Props) {
   const [customRole, setCustomRole] = useState("");
   const normalized = useMemo(() => value.map(normalizeRole).filter(Boolean), [value]);
   const isFull = normalized.length >= MAX_ROLES;
@@ -64,17 +65,20 @@ export function TargetRoleSelector({ value, onChange, disabled = false }: Props)
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-foreground">관심 직무</p>
-        <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
-          {normalized.length}/{MAX_ROLES}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-base font-bold text-foreground">관심 직무</h2>
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        </div>
+        <span className="shrink-0 pt-1 text-xs tabular-nums text-muted-foreground">
+          {MAX_ROLES}개 중 {normalized.length}개 선택
         </span>
       </div>
 
       <div className="flex flex-col gap-4">
         {ROLE_GROUPS.map((group) => (
           <div key={group.category} className="flex flex-col gap-2">
-            <p className="text-xs font-semibold text-muted-foreground">{group.category}</p>
+            <p className="text-xs font-medium text-muted-foreground">{group.category}</p>
             <div className="flex flex-wrap gap-2">
               {group.roles.map((role) => {
                 const selected = normalized.includes(role);
@@ -84,9 +88,10 @@ export function TargetRoleSelector({ value, onChange, disabled = false }: Props)
                     key={role}
                     type="button"
                     disabled={unavailable}
+                    aria-pressed={selected}
                     onClick={() => toggleRole(role)}
                     className={cn(
-                      "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "min-h-8 rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11",
                       selected
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground",
@@ -114,14 +119,15 @@ export function TargetRoleSelector({ value, onChange, disabled = false }: Props)
               addCustomRole();
             }
           }}
-          placeholder={isFull ? "최대 3개까지 선택할 수 있어요" : "직접 입력"}
-          className="h-9 text-sm"
+          placeholder={isFull ? "최대 3개까지 선택할 수 있어요" : "목록에 없는 직무 입력"}
+          aria-label="직무 직접 입력"
+          className="h-9 text-sm max-md:h-11"
         />
         <button
           type="button"
           disabled={disabled || isFull || !normalizeRole(customRole)}
           onClick={addCustomRole}
-          className="shrink-0 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          className="shrink-0 rounded-lg border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
         >
           추가
         </button>

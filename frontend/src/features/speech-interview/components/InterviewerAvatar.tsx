@@ -162,12 +162,12 @@ export function InterviewerAvatar({ state }: Props) {
 
         {/* 레이블 */}
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "rgb(var(--speech-text-rgb) / 0.5)", letterSpacing: "0.08em", textTransform: "uppercase", fontFamily: "monospace", marginBottom: 5 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "rgb(var(--speech-text-rgb) / 0.6)", textTransform: "", marginBottom: 5 }}>
             AI 면접관
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, justifyContent: "center" }}>
             <div style={{ width: 6, height: 6, borderRadius: "50%", background: sc.primary, animation: isActive ? "recDot 1.5s ease-in-out infinite" : "none" }} />
-            <span style={{ fontSize: 13, color: sc.primary, fontWeight: 500 }}>{sc.label}</span>
+            <span style={{ fontSize: 14, color: sc.primary, fontWeight: 500 }}>{sc.label}</span>
           </div>
         </div>
       </div>

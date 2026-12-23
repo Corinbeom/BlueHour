@@ -26,6 +26,7 @@ import {
 import { useResumeSession, useSessionReport } from "../hooks/useResumeSession";
 import { AnalysisProgressOverlay } from "./AnalysisProgressOverlay";
 import { QuestionSkeleton } from "./QuestionSkeleton";
+import { SunMark, SunriseProgress } from "@/components/Sunrise";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -103,7 +104,8 @@ export function ResumePortfolioPrepView() {
     setAnswersByQuestion(initialAnswers);
     setFeedbackByQuestion(initialFeedback);
     if (!activeQuestionId && questions[0]) {
-      setActiveQuestionId(questions[0].id);
+      const firstUnanswered = questions.find((q) => !initialFeedback[q.id]);
+      setActiveQuestionId((firstUnanswered ?? questions[0]).id);
     }
     restoredSessionIdRef.current = sessionId;
   }, [sessionId, questions, activeQuestionId]);
@@ -188,7 +190,9 @@ export function ResumePortfolioPrepView() {
     if (!questions.length) return;
     const idx = questions.findIndex((q) => q.id === activeQuestionId);
     if (idx === -1 || idx >= questions.length - 1) {
-      toast.info("마지막 질문입니다. 답변을 마치면 세션을 완료해 주세요.");
+      const firstUnanswered = questions.find((q) => !feedbackByQuestion[q.id]);
+      if (firstUnanswered) setActiveQuestionId(firstUnanswered.id);
+      else void onCompleteSession();
       return;
     }
     setActiveQuestionId(questions[idx + 1].id);
@@ -218,8 +222,7 @@ export function ResumePortfolioPrepView() {
       <div className="mx-auto flex max-w-3xl flex-col gap-8">
         {/* Hero — 좌측 정렬 (Pulse E1) */}
         <div>
-          <p className="text-xs font-semibold text-violet-600">WRITE YOUR ANSWER</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-2xl font-bold text-foreground">
             텍스트 면접
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
@@ -253,14 +256,14 @@ export function ResumePortfolioPrepView() {
               ].map((item) => (
                 <Card
                   key={item.step}
-                  className="transition-all hover:border-primary/30 hover:shadow-sm"
+                  className="transition-colors hover:border-primary/30"
                 >
                   <CardContent className="flex flex-col gap-3 p-5">
                     <div className="flex items-center gap-3">
-                      <span className="font-mono text-[13px] font-extrabold text-primary">
+                      <span className="tabular-nums text-sm font-bold text-primary">
                         {item.step}
                       </span>
-                      <span className="material-symbols-outlined text-xl text-muted-foreground">
+                      <span className="material-symbols-outlined text-[18px] text-muted-foreground">
                         {item.icon}
                       </span>
                     </div>
@@ -287,7 +290,7 @@ export function ResumePortfolioPrepView() {
             className="flex items-center gap-1 self-start text-xs text-muted-foreground hover:text-foreground"
             onClick={() => setShowGuide(true)}
           >
-            <span className="material-symbols-outlined text-sm">help_outline</span>
+            <span className="material-symbols-outlined text-[18px]">help_outline</span>
             이용 방법 보기
           </button>
         )}
@@ -303,7 +306,7 @@ export function ResumePortfolioPrepView() {
             </p>
             <Link
               href="/profile"
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               프로필에서 업로드하기
             </Link>
@@ -312,13 +315,13 @@ export function ResumePortfolioPrepView() {
           <div className="flex flex-col gap-6">
             {/* 필수 설정 */}
             <div className="flex flex-col gap-4">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 필수 설정
               </p>
 
               {/* 이력서 카드 피커 */}
               <div className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-semibold text-foreground">
+                <span className="text-sm font-medium text-foreground">
                   이력서 <span className="text-primary">*</span>
                 </span>
                 <FilePicker
@@ -328,7 +331,7 @@ export function ResumePortfolioPrepView() {
                   emptyMessage="업로드된 이력서가 없습니다."
                 />
                 <p className="text-xs text-muted-foreground">
-                  <Link href="/profile" className="font-semibold text-primary underline">
+                  <Link href="/profile" className="font-medium text-primary underline">
                     프로필 페이지
                   </Link>
                   에서 이력서를 업로드하면 여기에 표시됩니다.
@@ -337,8 +340,8 @@ export function ResumePortfolioPrepView() {
 
               {/* 포트폴리오 카드 피커 */}
               <div className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-semibold text-foreground">
-                  포트폴리오 파일 <span className="text-[11px] font-normal text-muted-foreground">(선택)</span>
+                <span className="text-sm font-medium text-foreground">
+                  포트폴리오 파일 <span className="text-xs font-normal text-muted-foreground">(선택)</span>
                 </span>
                 <FilePicker
                   files={portfolios}
@@ -351,7 +354,7 @@ export function ResumePortfolioPrepView() {
 
               {/* 포지션 — Tabs */}
               <div className="flex flex-col gap-2">
-                <span className="text-[13px] font-semibold text-foreground">
+                <span className="text-sm font-medium text-foreground">
                   포지션 <span className="text-primary">*</span>
                 </span>
 
@@ -373,7 +376,7 @@ export function ResumePortfolioPrepView() {
                               key={pos.id}
                               type="button"
                               className={cn(
-                                "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium transition-all",
+                                "inline-flex items-center gap-1 rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
                                 isSelected
                                   ? "border-primary bg-primary text-primary-foreground"
                                   : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground"
@@ -385,7 +388,7 @@ export function ResumePortfolioPrepView() {
                                 setCustomPositionInput("");
                               }}
                             >
-                              <span className="material-symbols-outlined text-sm">{pos.icon}</span>
+                              <span className="material-symbols-outlined text-[18px]">{pos.icon}</span>
                               {pos.label}
                             </button>
                           );
@@ -435,7 +438,7 @@ export function ResumePortfolioPrepView() {
 
                 <p className="text-xs text-muted-foreground">
                   선택됨:{" "}
-                  <span className="font-semibold text-foreground">
+                  <span className="font-medium text-foreground">
                     {ALL_POSITIONS.find((p) => p.id === positionType)?.label ?? positionType}
                   </span>
                 </p>
@@ -446,14 +449,14 @@ export function ResumePortfolioPrepView() {
 
             {/* 추가 설정 */}
             <div className="flex flex-col gap-4">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 추가 설정
               </p>
 
               {/* 기술 스택 */}
               <div className="flex flex-col gap-1.5">
-                <span className="text-[13px] font-semibold text-foreground">
-                  채용공고 기술 스택 <span className="text-[11px] font-normal text-muted-foreground">(선택)</span>
+                <span className="text-sm font-medium text-foreground">
+                  채용공고 기술 스택 <span className="text-xs font-normal text-muted-foreground">(선택)</span>
                 </span>
                 <p className="text-xs text-muted-foreground">
                   채용공고에 명시된 기술을 선택하면 해당 기술 중심의 맞춤 질문이 생성됩니다.
@@ -466,7 +469,7 @@ export function ResumePortfolioPrepView() {
                         key={tech}
                         type="button"
                         className={cn(
-                          "rounded-full border px-3 py-1 text-xs font-medium transition-all",
+                          "rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
                           selected
                             ? "border-primary bg-primary text-primary-foreground"
                             : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground"
@@ -525,7 +528,7 @@ export function ResumePortfolioPrepView() {
                         onClick={() => setTargetTechs((prev) => prev.filter((t) => t !== tech))}
                       >
                         {tech}
-                        <span className="material-symbols-outlined text-xs">close</span>
+                        <span className="material-symbols-outlined text-[18px]">close</span>
                       </Badge>
                     ))}
                     <button
@@ -543,26 +546,26 @@ export function ResumePortfolioPrepView() {
             {/* CTA — Pulse E3 */}
             <Button
               size="lg"
-              className={cn("w-full gap-2", createSession.isPending && "animate-pulse-glow")}
+              className="w-full gap-2"
               disabled={!user || isBusy || !selectedResumeId}
               onClick={() => void onCreateSession()}
             >
               {createSession.isPending ? (
                 <>
-                  <span className="material-symbols-outlined animate-spin text-sm">
+                  <span className="material-symbols-outlined animate-spin text-[18px]">
                     progress_activity
                   </span>
                   AI가 질문을 생성하고 있어요...
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-sm">smart_toy</span>
+                  <span className="material-symbols-outlined text-[18px]">smart_toy</span>
                   AI 분석 시작
                 </>
               )}
             </Button>
             {createSession.error && (
-              <p className="text-sm font-semibold text-destructive">
+              <p className="text-sm font-medium text-destructive">
                 생성 오류:{" "}
                 {createSession.error instanceof Error
                   ? createSession.error.message
@@ -604,32 +607,27 @@ export function ResumePortfolioPrepView() {
   const hasFeedback = !!activeFeedback && !createFeedback.isPending;
 
   return (
-    <div className="-mx-6 -mt-6 -mb-6">
+    <div data-wide className="-mx-6 -mt-6 -mb-6">
       <div className="grid h-[calc(100vh-3rem-4rem-env(safe-area-inset-bottom))] md:h-auto md:min-h-[calc(100vh-3rem)] grid-cols-1 md:grid-cols-[220px_1fr] xl:grid-cols-[220px_1fr_240px]">
 
         {/* ── LEFT nav (260px) ─────────────────────────────────── */}
         <aside className="sticky top-0 hidden md:flex max-h-[calc(100vh-3rem)] w-[220px] shrink-0 flex-col overflow-hidden border-r border-border bg-card">
           {/* Header: session meta + progress */}
           <div className="shrink-0 border-b border-border px-4 py-3">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {session.title || "면접 연습"}
             </p>
             {session.positionType && (
-              <p className="mt-0.5 font-mono text-[10px] text-muted-foreground/60">
+              <p className="mt-0.5 tabular-nums text-xs text-muted-foreground">
                 {ALL_POSITIONS.find((p) => p.id === session.positionType)?.label ?? session.positionType}
               </p>
             )}
-            <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-border">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-300"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+            <SunriseProgress value={attemptedCount} max={totalCount} label="답변한 질문" className="mt-1.5" />
             <div className="mt-1.5 flex justify-between">
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 진행률 {Math.round(progressPercent)}%
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {attemptedCount}/{totalCount} 완료
               </span>
             </div>
@@ -665,12 +663,12 @@ export function ResumePortfolioPrepView() {
                     )}
                   >
                     {done ? (
-                      <span className="material-symbols-outlined text-[11px] text-white">check</span>
+                      <span className="material-symbols-outlined text-[11px] text-primary-foreground">check</span>
                     ) : (
                       <span
                         className={cn(
-                          "text-[10px] font-bold",
-                          active ? "text-white" : "text-muted-foreground"
+                          "text-xs font-bold",
+                          active ? "text-primary-foreground" : "text-muted-foreground"
                         )}
                       >
                         {idx + 1}
@@ -681,7 +679,7 @@ export function ResumePortfolioPrepView() {
                   <div className="min-w-0 flex-1">
                     <p
                       className={cn(
-                        "text-[11px] font-semibold",
+                        "text-xs font-medium",
                         done
                           ? "text-teal"
                           : active
@@ -716,13 +714,13 @@ export function ResumePortfolioPrepView() {
                 disabled={completeSession.isPending}
                 onClick={() => void onCompleteSession()}
               >
-                <span className="material-symbols-outlined mr-1 text-sm">
+                <span className="material-symbols-outlined mr-1 text-[18px]">
                   {completeSession.isPending ? "progress_activity" : "task_alt"}
                 </span>
                 {completeSession.isPending ? "처리 중..." : "세션 완료"}
               </Button>
               <Button variant="outline" size="sm" onClick={resetSession}>
-                <span className="material-symbols-outlined text-sm">add</span>
+                <span className="material-symbols-outlined text-[18px]">add</span>
               </Button>
             </div>
           </div>
@@ -740,20 +738,20 @@ export function ResumePortfolioPrepView() {
           ) : (
             <>
               {/* C1: Question header */}
-              <div className="shrink-0 border-b border-violet-500/20 bg-card px-4 py-4 sm:px-6 sm:py-5">
+              <div className="shrink-0 border-b border-primary/20 bg-card px-4 py-4 sm:px-6 sm:py-5">
                 <div className="mb-3 flex items-center gap-2.5">
-                  <span className="rounded-full bg-violet-500/10 px-2.5 py-0.5 text-[11px] font-bold text-violet-600">
+                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
                     {activeQuestion.badge}
                   </span>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     질문 {currentIdx + 1} / {totalCount}
                   </span>
-                  <span className="ml-auto hidden items-center gap-1 text-[11px] text-muted-foreground sm:flex">
-                    <span className="material-symbols-outlined text-xs">trending_up</span>
+                  <span className="ml-auto hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
+                    <span className="material-symbols-outlined text-[18px]">trending_up</span>
                     출제 확률 {activeQuestion.likelihood}%
                   </span>
                 </div>
-                <p className="text-[17px] font-semibold leading-relaxed text-foreground">
+                <p className="text-base font-bold leading-relaxed md:text-xl md:leading-relaxed text-foreground">
                   {activeQuestion.question ?? "(질문 내용이 비어있습니다)"}
                 </p>
               </div>
@@ -768,7 +766,7 @@ export function ResumePortfolioPrepView() {
                   <div className="flex flex-1 min-h-0 flex-col gap-4 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
                     {/* Answer label + counters */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[13px] font-semibold text-muted-foreground">
+                      <span className="text-sm font-medium text-muted-foreground">
                         내 답변
                       </span>
                       <div className="flex items-center gap-3">
@@ -776,16 +774,16 @@ export function ResumePortfolioPrepView() {
                           className={cn(
                             "text-xs tabular-nums",
                             isAtMax
-                              ? "font-semibold text-destructive"
+                              ? "font-medium text-destructive"
                               : attemptCount > 0
-                                ? "text-amber-600"
+                                ? "text-amber-700 dark:text-amber-400"
                                 : "text-muted-foreground"
                           )}
                         >
                           {attemptCount}/{maxAttempts}회
                         </span>
                         {!isAtMax && !hasFeedback && (
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {activeAnswer.length}자
                           </span>
                         )}
@@ -795,16 +793,16 @@ export function ResumePortfolioPrepView() {
                     {/* Textarea or max attempts notice */}
                     {isAtMax ? (
                       <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-                        <span className="material-symbols-outlined text-base">block</span>
+                        <span className="material-symbols-outlined text-[18px]">block</span>
                         최대 답변 횟수({maxAttempts}회)에 도달했습니다. 새 세션을 시작해 주세요.
                       </div>
                     ) : (
                       <Textarea
                         className={cn(
-                          "min-h-[200px] resize-y p-4 text-sm leading-relaxed transition-colors",
+                          "min-h-[200px] md:min-h-72 resize-y p-4 text-sm leading-relaxed transition-colors",
                           hasFeedback
                             ? "border-border bg-muted/30"
-                            : "border-violet-500/25 bg-background focus-visible:ring-violet-500/20"
+                            : "border-primary/25 bg-background focus-visible:ring-primary/20"
                         )}
                         placeholder="답변을 입력하세요. 실제 면접처럼 구체적이고 구조화된 답변을 작성해보세요..."
                         value={activeAnswer}
@@ -821,7 +819,7 @@ export function ResumePortfolioPrepView() {
                     {/* STAR tip (before feedback) */}
                     {!hasFeedback && !createFeedback.isPending && !isAtMax && (
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span className="material-symbols-outlined text-sm">lightbulb</span>
+                        <span className="material-symbols-outlined text-[18px]">lightbulb</span>
                         STAR 기법 (Situation → Task → Action → Result)을 활용해 보세요.
                       </div>
                     )}
@@ -832,11 +830,11 @@ export function ResumePortfolioPrepView() {
                       <div className="rounded-xl border border-border bg-card p-5">
                         <div className="mb-4 flex items-center gap-2">
                           <div className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                            <span className="material-symbols-outlined text-sm text-primary">
+                            <span className="material-symbols-outlined text-[18px] text-primary">
                               smart_toy
                             </span>
                           </div>
-                          <span className="text-[13px] font-bold text-foreground">AI 피드백</span>
+                          <span className="text-sm font-bold text-foreground">AI 피드백</span>
                         </div>
                         <FeedbackPanelContent
                           feedback={activeFeedback}
@@ -860,6 +858,7 @@ export function ResumePortfolioPrepView() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="max-md:h-11 max-md:px-4"
                       disabled={currentIdx <= 0}
                       onClick={() => {
                         if (currentIdx > 0) setActiveQuestionId(questions[currentIdx - 1].id);
@@ -871,30 +870,32 @@ export function ResumePortfolioPrepView() {
                       {!hasFeedback ? (
                         <Button
                           size="sm"
-                          className="gap-2 px-6"
+                          className="gap-2 px-6 max-md:h-11"
                           disabled={!activeQuestionId || isBusy || !activeAnswer.trim() || isAtMax}
                           onClick={() => void onCreateFeedback()}
                         >
                           {createFeedback.isPending ? (
                             <>
-                              <span className="material-symbols-outlined animate-spin text-sm">
+                              <span className="material-symbols-outlined animate-spin text-[18px]">
                                 progress_activity
                               </span>
                               피드백 생성 중...
                             </>
                           ) : (
                             <>
-                              <span className="material-symbols-outlined text-sm">smart_toy</span>
+                              <span className="material-symbols-outlined text-[18px]">smart_toy</span>
                               AI 피드백 받기
                             </>
                           )}
                         </Button>
                       ) : (
-                        <Button size="sm" className="gap-2 px-6" onClick={goToNextQuestion}>
+                        <Button size="sm" className="gap-2 px-6 max-md:h-11" disabled={completeSession.isPending} onClick={goToNextQuestion}>
                           {currentIdx < questions.length - 1 ? (
                             <>다음 질문 →</>
+                          ) : allAnswered ? (
+                            <>세션 완료</>
                           ) : (
-                            <>세션 완료 ✓</>
+                            <>남은 질문 풀기</>
                           )}
                         </Button>
                       )}
@@ -909,7 +910,7 @@ export function ResumePortfolioPrepView() {
         {/* ── RIGHT metadata (260px, xl only) ─────────────────── */}
         <div className="sticky top-0 hidden max-h-[calc(100vh-3rem)] flex-col overflow-y-auto border-l border-border bg-card xl:flex">
           <div className="shrink-0 border-b border-border px-4 py-3">
-            <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               출제 의도
             </span>
           </div>
@@ -918,24 +919,24 @@ export function ResumePortfolioPrepView() {
               <>
                 {/* 의도 */}
                 {activeQuestion.intention ? (
-                  <p className="text-[13px] leading-relaxed text-muted-foreground">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
                     {activeQuestion.intention}
                   </p>
                 ) : (
-                  <p className="text-[13px] text-muted-foreground/50">출제 의도 정보가 없습니다.</p>
+                  <p className="text-sm text-muted-foreground">출제 의도 정보가 없습니다.</p>
                 )}
 
                 {/* 핵심 키워드 */}
                 {activeKeywords.length > 0 && (
                   <div>
-                    <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                    <p className="mb-2 text-xs text-muted-foreground">
                       핵심 키워드
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {activeKeywords.map((kw) => (
                         <span
                           key={kw}
-                          className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[12px] font-semibold text-primary"
+                          className="rounded-md border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary"
                         >
                           {kw}
                         </span>
@@ -943,56 +944,9 @@ export function ResumePortfolioPrepView() {
                     </div>
                   </div>
                 )}
-
-                {/* 답변 팁 */}
-                <div className="rounded-lg border border-border bg-background p-3.5">
-                  <p className="mb-2 text-[11px] font-bold text-muted-foreground">답변 팁</p>
-                  <p className="text-[12px] leading-relaxed text-muted-foreground">
-                    STAR 기법 (Situation → Task → Action → Result)으로 구조화하면 논리적인 답변이 됩니다.
-                  </p>
-                </div>
-
-                {/* 세션 현황 */}
-                <div>
-                  <p className="mb-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
-                    세션 현황
-                  </p>
-                  <div className="flex flex-col gap-1.5">
-                    {questions.map((q, i) => {
-                      const done = !!feedbackByQuestion[q.id];
-                      const active = q.id === activeQuestionId;
-                      return (
-                        <div key={q.id} className="flex items-center gap-2">
-                          <div
-                            className={cn(
-                              "size-3 shrink-0 rounded-full",
-                              done
-                                ? "bg-teal"
-                                : active
-                                  ? "bg-primary"
-                                  : "bg-border"
-                            )}
-                          />
-                          <span
-                            className={cn(
-                              "truncate text-[11px]",
-                              done
-                                ? "text-teal"
-                                : active
-                                  ? "font-medium text-foreground"
-                                  : "text-muted-foreground"
-                            )}
-                          >
-                            Q{i + 1}. {q.badge}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
               </>
             ) : (
-              <p className="text-[13px] text-muted-foreground/50">
+              <p className="text-sm text-muted-foreground">
                 질문을 선택하면 정보가 표시됩니다.
               </p>
             )}
@@ -1053,24 +1007,24 @@ function FeedbackPanelContent({
     <div>
       <Tabs defaultValue="evaluation">
         <div className="overflow-x-auto">
-        <TabsList>
+        <TabsList className="max-md:h-13!">
           <TabsTrigger value="evaluation">
-            <span className="material-symbols-outlined mr-1 text-sm">check_circle</span>
+            <span className="material-symbols-outlined mr-1 text-[18px]">check_circle</span>
             평가
           </TabsTrigger>
           <TabsTrigger value="ai-answer">
-            <span className="material-symbols-outlined mr-1 text-sm">auto_fix_high</span>
+            <span className="material-symbols-outlined mr-1 text-[18px]">auto_fix_high</span>
             AI 개선 답변
           </TabsTrigger>
           {modelAnswer && (
             <TabsTrigger value="compare">
-              <span className="material-symbols-outlined mr-1 text-sm">compare</span>
+              <span className="material-symbols-outlined mr-1 text-[18px]">compare</span>
               비교
             </TabsTrigger>
           )}
           {feedback.followups.length > 0 && (
             <TabsTrigger value="followups">
-              <span className="material-symbols-outlined mr-1 text-sm">forum</span>
+              <span className="material-symbols-outlined mr-1 text-[18px]">forum</span>
               후속 질문
               <Badge variant="secondary" className="ml-1 text-xs">
                 {feedback.followups.length}
@@ -1085,10 +1039,10 @@ function FeedbackPanelContent({
           <div className="grid grid-cols-1 gap-4 pt-4 md:grid-cols-2">
             <div>
               <div className="mb-3 flex items-center gap-2">
-                <span className="material-symbols-outlined text-base text-teal">
+                <span className="material-symbols-outlined text-[18px] text-teal">
                   thumb_up
                 </span>
-                <p className="text-xs font-bold uppercase tracking-wider text-teal">
+                <p className="text-xs font-bold text-teal">
                   잘한 점
                 </p>
               </div>
@@ -1096,7 +1050,7 @@ function FeedbackPanelContent({
                 {feedback.strengths.length > 0 ? (
                   feedback.strengths.map((s, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="material-symbols-outlined mt-0.5 text-sm text-teal">
+                      <span className="material-symbols-outlined mt-0.5 text-[18px] text-teal">
                         check_circle
                       </span>
                       <span>{s}</span>
@@ -1109,10 +1063,10 @@ function FeedbackPanelContent({
             </div>
             <div>
               <div className="mb-3 flex items-center gap-2">
-                <span className="material-symbols-outlined text-base text-muted-foreground">
+                <span className="material-symbols-outlined text-[18px] text-muted-foreground">
                   tips_and_updates
                 </span>
-                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-bold text-muted-foreground">
                   개선할 점
                 </p>
               </div>
@@ -1120,7 +1074,7 @@ function FeedbackPanelContent({
                 {feedback.improvements.length > 0 ? (
                   feedback.improvements.map((s, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <span className="material-symbols-outlined mt-0.5 text-sm text-muted-foreground">
+                      <span className="material-symbols-outlined mt-0.5 text-[18px] text-muted-foreground">
                         arrow_upward
                       </span>
                       <span>{s}</span>
@@ -1152,7 +1106,7 @@ function FeedbackPanelContent({
           <TabsContent value="compare">
             <div className="grid grid-cols-1 gap-4 pt-4 md:grid-cols-2">
               <div className="rounded-lg bg-muted/30 p-3">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <p className="mb-2 text-xs font-bold text-muted-foreground">
                   내 답변
                 </p>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
@@ -1160,7 +1114,7 @@ function FeedbackPanelContent({
                 </p>
               </div>
               <div className="rounded-lg bg-primary/5 p-3">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">
+                <p className="mb-2 text-xs font-bold text-primary">
                   모범 답변
                 </p>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
@@ -1224,12 +1178,7 @@ function SessionCompletedView({
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <Card>
         <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-          <div className="flex size-16 items-center justify-center rounded-full bg-teal/15">
-            <span className="material-symbols-outlined text-4xl text-teal"
-              style={{ fontVariationSettings: '"FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24' }}>
-              task_alt
-            </span>
-          </div>
+          <SunMark level={1} className="size-16" />
           <div>
             <h2 className="text-xl font-bold text-foreground">면접 세션을 완료했습니다</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -1261,7 +1210,7 @@ function SessionCompletedView({
               </span>
             </div>
             <div className="text-center">
-              <p className="text-sm font-semibold text-foreground">AI 회고 리포트 생성 중...</p>
+              <p className="text-sm font-medium text-foreground">AI 회고 리포트 생성 중...</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 세션 데이터를 분석하고 있습니다. 잠시만 기다려 주세요.
               </p>
@@ -1275,7 +1224,7 @@ function SessionCompletedView({
               <span className="material-symbols-outlined">error</span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground">리포트 생성에 실패했습니다</p>
+              <p className="text-sm font-medium text-foreground">리포트 생성에 실패했습니다</p>
               <p className="text-xs text-muted-foreground">
                 {reportQuery.error instanceof Error
                   ? reportQuery.error.message
@@ -1292,18 +1241,18 @@ function SessionCompletedView({
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link href="/resume-analyzer">
           <Button variant="outline" size="lg">
-            <span className="material-symbols-outlined mr-1 text-sm">arrow_back</span>
+            <span className="material-symbols-outlined mr-1 text-[18px]">arrow_back</span>
             세션 목록으로
           </Button>
         </Link>
         <Link href="/resume-analyzer/report">
           <Button variant="outline" size="lg">
-            <span className="material-symbols-outlined mr-1 text-sm">analytics</span>
+            <span className="material-symbols-outlined mr-1 text-[18px]">analytics</span>
             누적 리포트 보기
           </Button>
         </Link>
         <Button size="lg" onClick={onResetSession}>
-          <span className="material-symbols-outlined mr-1 text-sm">add</span>
+          <span className="material-symbols-outlined mr-1 text-[18px]">add</span>
           새 세션 시작
         </Button>
       </div>
@@ -1348,8 +1297,8 @@ function SessionReportCard({ report }: { report: SessionReport }) {
         <Card className="order-2">
           <CardContent className="p-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="material-symbols-outlined text-sm text-primary">category</span>
-              <p className="text-sm font-semibold text-foreground">유형별 분석</p>
+              <span className="material-symbols-outlined text-[18px] text-primary">category</span>
+              <p className="text-sm font-medium text-foreground">유형별 분석</p>
             </div>
             <div className="space-y-2">
               {report.badgeSummaries.map((bs) => {
@@ -1361,14 +1310,14 @@ function SessionReportCard({ report }: { report: SessionReport }) {
                       className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/30"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span className="text-sm font-semibold text-foreground">{bs.badge}</span>
+                        <span className="text-sm font-medium text-foreground">{bs.badge}</span>
                         <span className="shrink-0 text-xs text-muted-foreground">
                           강점 {bs.strengths.length} · 약점 {bs.weaknesses.length}
                         </span>
                       </div>
                       <span
                         className={cn(
-                          "material-symbols-outlined shrink-0 text-sm text-muted-foreground transition-transform duration-200",
+                          "material-symbols-outlined shrink-0 text-[18px] text-muted-foreground transition-transform duration-200",
                           isOpen && "rotate-180"
                         )}
                       >
@@ -1384,7 +1333,7 @@ function SessionReportCard({ report }: { report: SessionReport }) {
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {bs.strengths.length > 0 && (
                               <div>
-                                <p className="mb-2 text-xs font-semibold text-teal">
+                                <p className="mb-2 text-xs font-medium text-teal">
                                   강점
                                 </p>
                                 <ul className="space-y-2">
@@ -1399,7 +1348,7 @@ function SessionReportCard({ report }: { report: SessionReport }) {
                             )}
                             {bs.weaknesses.length > 0 && (
                               <div>
-                                <p className="mb-2 text-xs font-semibold text-muted-foreground">약점</p>
+                                <p className="mb-2 text-xs font-medium text-muted-foreground">약점</p>
                                 <ul className="space-y-2">
                                   {bs.weaknesses.map((w, i) => (
                                     <li key={i} className="flex items-start gap-1.5 text-sm text-foreground">
@@ -1426,8 +1375,8 @@ function SessionReportCard({ report }: { report: SessionReport }) {
         <Card className="order-2">
           <CardContent className="p-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="material-symbols-outlined text-sm text-destructive">warning</span>
-              <p className="text-sm font-semibold text-foreground">반복 역량 갭</p>
+              <span className="material-symbols-outlined text-[18px] text-destructive">warning</span>
+              <p className="text-sm font-medium text-foreground">반복 역량 갭</p>
             </div>
             <ul className="space-y-2">
               {report.repeatedGaps.map((gap, i) => (
@@ -1444,11 +1393,11 @@ function SessionReportCard({ report }: { report: SessionReport }) {
       )}
 
       {report.topImprovements.length > 0 && (
-        <Card className="order-1 border-violet-500/20">
+        <Card className="order-1 border-primary/20">
           <CardContent className="p-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="material-symbols-outlined text-sm text-primary">trending_up</span>
-              <p className="text-sm font-semibold text-foreground">다음 연습 · 개선 포인트</p>
+              <span className="material-symbols-outlined text-[18px] text-primary">trending_up</span>
+              <p className="text-sm font-medium text-foreground">다음 연습 · 개선 포인트</p>
             </div>
             <div className="space-y-3">
               {report.topImprovements.map((imp, i) => (
@@ -1460,7 +1409,7 @@ function SessionReportCard({ report }: { report: SessionReport }) {
                     {i + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">{imp.title}</p>
+                    <p className="text-sm font-medium text-foreground">{imp.title}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{imp.description}</p>
                   </div>
                 </div>
@@ -1470,7 +1419,7 @@ function SessionReportCard({ report }: { report: SessionReport }) {
         </Card>
       )}
 
-      <Card className="order-1 border-violet-500/20 bg-violet-500/[0.06]">
+      <Card className="order-1 border-primary/20 bg-primary/[0.06]">
         <CardContent className="flex items-start gap-3 p-5">
           <span className="material-symbols-outlined mt-0.5 text-primary"
             style={{ fontVariationSettings: '"FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24' }}>
@@ -1509,10 +1458,10 @@ function StatTile({
         <span className="material-symbols-outlined">{icon}</span>
       </div>
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {label}
         </p>
-        <p className="text-lg font-bold text-foreground">{value}</p>
+        <p className="text-xl font-bold text-foreground">{value}</p>
       </div>
     </div>
   );
@@ -1554,13 +1503,13 @@ function FilePicker({
           type="button"
           onClick={() => onSelect(null)}
           className={cn(
-            "flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-left text-sm transition-all",
+            "flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-left text-sm transition-colors",
             selectedId === null
               ? "border-border bg-muted/50 font-medium text-muted-foreground"
               : "border-border text-muted-foreground hover:bg-muted/30"
           )}
         >
-          <span className="material-symbols-outlined text-base text-muted-foreground/60">
+          <span className="material-symbols-outlined text-[18px] text-muted-foreground/60">
             block
           </span>
           선택 안 함
@@ -1583,7 +1532,7 @@ function FilePicker({
             type="button"
             onClick={() => onSelect(isSelected && allowDeselect ? null : f.id)}
             className={cn(
-              "flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all",
+              "flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
               isSelected
                 ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                 : "border-border bg-card hover:border-primary/40 hover:bg-accent/30"
@@ -1596,13 +1545,13 @@ function FilePicker({
                 isSelected ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
               )}
             >
-              <span className="material-symbols-outlined text-[20px]">description</span>
+              <span className="material-symbols-outlined text-[18px]">description</span>
             </div>
 
             {/* 파일 정보 */}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-foreground">{displayName}</p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {new Date(f.createdAt).toLocaleDateString("ko-KR")}
                 {f.sizeBytes ? ` · ${formatFileSize(f.sizeBytes)}` : ""}
               </p>
@@ -1611,14 +1560,14 @@ function FilePicker({
             {/* 선택 인디케이터 */}
             <div
               className={cn(
-                "flex size-5 shrink-0 items-center justify-center rounded-full border transition-all",
+                "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
                 isSelected
                   ? "border-primary bg-primary"
                   : "border-border bg-background"
               )}
             >
               {isSelected && (
-                <span className="material-symbols-outlined text-[13px] text-white">check</span>
+                <span className="material-symbols-outlined text-[13px] text-primary-foreground">check</span>
               )}
             </div>
           </button>

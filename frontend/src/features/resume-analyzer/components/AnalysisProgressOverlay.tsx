@@ -93,10 +93,10 @@ export function AnalysisProgressOverlay({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-background p-8 shadow-2xl">
+      <div className="w-full max-w-md rounded-lg border border-border bg-background p-8 shadow-2xl">
         <div className="mb-6 text-center">
-          <h3 className="text-lg font-bold text-foreground">
-            {isComplete ? "분석 완료!" : "이력서를 분석하고 있어요"}
+          <h3 className="text-xl font-bold text-foreground">
+            {isComplete ? "분석 완료" : "이력서를 분석하고 있어요"}
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
             {isComplete
@@ -116,7 +116,7 @@ export function AnalysisProgressOverlay({
                   className={cn(
                     "flex size-8 shrink-0 items-center justify-center rounded-full transition-colors",
                     isDone
-                      ? "bg-emerald-500 text-white"
+                      ? "bg-teal text-primary-foreground"
                       : isCurrent
                         ? "bg-primary text-primary-foreground"
                         : "bg-muted text-muted-foreground"
@@ -124,7 +124,7 @@ export function AnalysisProgressOverlay({
                 >
                   <span
                     className={cn(
-                      "material-symbols-outlined text-sm",
+                      "material-symbols-outlined text-[18px]",
                       isCurrent && "animate-spin"
                     )}
                   >
@@ -139,7 +139,7 @@ export function AnalysisProgressOverlay({
                   className={cn(
                     "text-sm font-medium",
                     isDone
-                      ? "text-emerald-600 dark:text-emerald-400"
+                      ? "text-teal"
                       : isCurrent
                         ? "text-foreground"
                         : "text-muted-foreground"
@@ -159,13 +159,13 @@ export function AnalysisProgressOverlay({
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-primary transition-all duration-500"
+              className="h-full rounded-full bg-primary transition-[width] duration-500"
               style={{ width: `${progress}%` }}
             />
           </div>
           {!isComplete && (
             <div className="mt-3 flex items-start gap-2 rounded-lg bg-muted/50 p-2.5">
-              <span className="material-symbols-outlined mt-0.5 text-sm text-primary">
+              <span className="material-symbols-outlined mt-0.5 text-[18px] text-primary">
                 lightbulb
               </span>
               <p className="text-xs leading-relaxed text-muted-foreground transition-opacity duration-500">

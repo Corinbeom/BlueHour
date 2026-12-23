@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { isTechnicalTrack } from "@/features/member/roleCategory";
 import { useRecruitmentEntries } from "@/features/application-tracker/hooks/useRecruitmentEntries";
+import { stepColor, stepLabel } from "@/features/application-tracker/recruitmentStep";
 import { useCsQuizSessions } from "@/features/study-quiz/hooks/useCsQuizSessions";
 import { useResumeSessions } from "@/features/resume-analyzer/hooks/useResumeSessions";
 import { cn } from "@/lib/utils";
@@ -13,58 +14,9 @@ import { cn } from "@/lib/utils";
 // Hide panel on full-screen session pages
 const SESSION_PATHS = ["/resume-analyzer/practice", "/study-quiz/practice"];
 
-// Gradient start has no direct token (intentional mid-purple for hero card)
-const C = {
-  primary: "oklch(0.385 0.175 280)",
-  green: "var(--color-teal)",
-  amber: "var(--color-chart-3)",
-  violet: "var(--color-chart-4)",
-};
-
-function stepColor(step: string) {
-  switch (step) {
-    case "INTERVIEWING": return C.amber;
-    case "OFFERED": return C.green;
-    case "APPLIED": return C.primary;
-    default: return C.violet;
-  }
-}
-
-function stepLabel(step: string) {
-  switch (step) {
-    case "READY": return "준비";
-    case "APPLIED": return "지원";
-    case "DOC_PASSED": return "서류 통과";
-    case "TEST_PHASE": return "코딩테스트";
-    case "INTERVIEWING": return "면접 진행";
-    case "OFFERED": return "최종 합격";
-    case "REJECTED": return "불합격";
-    default: return step;
-  }
-}
-
-function FocusPanel() {
+function ShortcutPanel() {
   const { user } = useAuth();
-  const { data: resumeSessions = [] } = useResumeSessions();
   const { data: entries = [] } = useRecruitmentEntries();
-
-  const displayName = user?.displayName ?? user?.email?.split("@")[0] ?? "사용자";
-  void displayName;
-
-  const incomplete = resumeSessions.find(
-    (s) => s.status === "QUESTIONS_READY" && s.answeredQuestionCount < s.totalQuestionCount
-  );
-  const focusHref = incomplete
-    ? `/resume-analyzer/practice?sessionId=${incomplete.id}`
-    : "/resume-analyzer";
-  const focusTitle = incomplete
-    ? `${incomplete.title}`
-    : resumeSessions.length === 0
-    ? "이력서를 업로드하고 AI 면접 준비를 시작하세요"
-    : "새 면접 세션 시작하기";
-  const focusDesc = incomplete
-    ? `남은 질문 ${incomplete.totalQuestionCount - incomplete.answeredQuestionCount}개`
-    : "이력서/포트폴리오 분석 → 맞춤 질문 생성";
 
   const upcomingInterviews = entries.filter((e) => e.step === "INTERVIEWING").slice(0, 2);
   const technicalTrack = isTechnicalTrack(user?.targetRoles);
@@ -79,28 +31,6 @@ function FocusPanel() {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Gradient hero card */}
-      <div>
-        <p className="mb-3 text-sm font-bold text-foreground">
-          오늘의 집중
-        </p>
-        <div
-          className="rounded-xl p-5 text-white"
-          style={{ background: `linear-gradient(135deg, ${C.primary}, oklch(0.45 0.20 268))` }}
-        >
-          <p className="font-mono text-[11px] opacity-70">AI INTERVIEW COACH</p>
-          <p className="mt-2 text-[15px] font-bold leading-snug">{focusTitle}</p>
-          <p className="mt-1 text-xs opacity-75">{focusDesc}</p>
-          <Link
-            href={focusHref}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/20 px-3.5 py-1.5 text-xs font-semibold transition-colors hover:bg-white/30"
-          >
-            <span className="material-symbols-outlined text-sm">play_circle</span>
-            {incomplete ? "이어서 연습" : "연습 시작"}
-          </Link>
-        </div>
-      </div>
-
       {/* Quick actions */}
       <div>
         <p className="mb-3 text-sm font-bold text-foreground">
@@ -113,7 +43,7 @@ function FocusPanel() {
               href={a.href}
               className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-border/80 hover:bg-accent hover:text-foreground"
             >
-              <span className="material-symbols-outlined text-base">{a.icon}</span>
+              <span className="material-symbols-outlined text-[18px]">{a.icon}</span>
               {a.label}
             </Link>
           ))}
@@ -123,7 +53,7 @@ function FocusPanel() {
       {/* Upcoming interviews */}
       {upcomingInterviews.length > 0 && (
         <div>
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="mb-3 text-xs font-medium text-muted-foreground">
             면접 진행 중
           </p>
           <div className="flex flex-col gap-1.5">
@@ -133,13 +63,12 @@ function FocusPanel() {
                 className="flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5"
               >
                 <div
-                  className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
-                  style={{ background: C.amber }}
+                  className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-bold text-foreground"
                 >
                   {e.companyName.charAt(0)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-foreground">
+                  <p className="truncate text-sm font-medium text-foreground">
                     {e.companyName}
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
@@ -190,7 +119,7 @@ function ActivityPanel() {
                   href={`/resume-analyzer/practice?sessionId=${s.id}`}
                   className="rounded-lg border border-border bg-card px-3 py-2.5 transition-colors hover:bg-accent/50"
                 >
-                  <p className="truncate text-sm font-semibold text-foreground">
+                  <p className="truncate text-sm font-medium text-foreground">
                     {s.title}
                   </p>
                   <div className="mt-1 flex items-center gap-2">
@@ -234,13 +163,12 @@ function ActivityPanel() {
                   )}
                 >
                   <div
-                    className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
-                    style={{ background: stepColor(e.step) }}
+                    className="flex size-8 flex-shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-bold text-foreground"
                   >
                     {e.companyName.charAt(0)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">
+                    <p className="truncate text-sm font-medium text-foreground">
                       {e.companyName}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
@@ -248,7 +176,7 @@ function ActivityPanel() {
                     </p>
                   </div>
                   <span
-                    className="flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold"
+                    className="flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
                     style={{
                       color,
                       background: `color-mix(in oklab, ${color} 15%, transparent)`,
@@ -270,7 +198,7 @@ function ActivityPanel() {
             퀴즈 현황
           </p>
           <div className="rounded-lg border border-border bg-card px-3 py-2.5">
-            <p className="font-sans text-[28px] font-bold tracking-[-0.04em]" style={{ color: C.violet }}>
+            <p className="font-sans text-2xl font-bold">
               {quizSessions.length}
             </p>
             <p className="text-xs text-muted-foreground">총 세션 수</p>
@@ -283,7 +211,7 @@ function ActivityPanel() {
 
 export function AppDetailPanel() {
   const pathname = usePathname();
-  const [tab, setTab] = useState<"focus" | "activity">("focus");
+  const [tab, setTab] = useState<"shortcuts" | "activity">("shortcuts");
 
   const isSessionPage = SESSION_PATHS.some((p) => pathname.startsWith(p));
   if (isSessionPage) return null;
@@ -292,25 +220,25 @@ export function AppDetailPanel() {
     <aside className="hidden w-[300px] flex-shrink-0 flex-col border-l border-border bg-card xl:flex">
       {/* Tab bar */}
       <div className="flex gap-1.5 border-b border-border px-5 py-3.5">
-        {(["focus", "activity"] as const).map((t) => (
+        {(["shortcuts", "activity"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors",
+              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
               tab === t
                 ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {t === "focus" ? "오늘의 집중" : "활동"}
+            {t === "shortcuts" ? "바로가기" : "활동"}
           </button>
         ))}
       </div>
 
       {/* Panel content */}
       <div className="flex-1 overflow-y-auto p-5 custom-scrollbar">
-        {tab === "focus" ? <FocusPanel /> : <ActivityPanel />}
+        {tab === "shortcuts" ? <ShortcutPanel /> : <ActivityPanel />}
       </div>
     </aside>
   );

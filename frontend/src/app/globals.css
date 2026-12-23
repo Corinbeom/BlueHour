@@ -7,46 +7,46 @@
 :root {
   /* Bluehour UI redesign tokens */
 
-  --gold: oklch(0.82 0.16 88);
+  --gold: oklch(0.77 0.13 80);
   --teal: oklch(0.52 0.10 175);
 
-  --primary: oklch(0.18 0.06 280);
+  --primary: oklch(0.51 0.205 262);
   --primary-foreground: oklch(1 0 0);       /* white */
 
   --background: oklch(0.98 0.005 80);
-  --foreground: oklch(0.18 0.06 280);
+  --foreground: oklch(0.21 0.034 265);
 
   --card: oklch(1 0 0);                     /* #ffffff */
-  --card-foreground: oklch(0.18 0.06 280);
+  --card-foreground: var(--foreground);
   --surface: var(--card);
 
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.06 280);
+  --popover-foreground: var(--foreground);
 
-  --secondary: oklch(0.93 0.008 280);       /* light purple-gray */
-  --secondary-foreground: oklch(0.18 0.06 280);
+  --secondary: oklch(0.945 0.006 262);
+  --secondary-foreground: var(--foreground);
 
-  --muted: oklch(0.96 0.005 280);       /* light surface for bg-muted areas */
-  --muted-foreground: oklch(0.50 0.01 280);
+  --muted: oklch(0.962 0.005 262);
+  --muted-foreground: oklch(0.48 0.018 262);
 
-  --accent: oklch(0.94 0.012 280);          /* light lavender hover */
-  --accent-foreground: oklch(0.18 0.06 280);
+  --accent: oklch(0.95 0.01 262);
+  --accent-foreground: var(--foreground);
 
-  --destructive: oklch(0.55 0.18 25);
+  --destructive: oklch(0.51 0.18 25);
 
-  --border: oklch(0.90 0.008 280);          /* #e4e4ec */
-  --input: oklch(0.90 0.008 280);
-  --ring: oklch(0.18 0.06 280);
+  --border: oklch(0.905 0.007 262);
+  --input: oklch(0.905 0.007 262);
+  --ring: var(--primary);
 
   /* Chart palette (used for stat card colors) */
-  --chart-1: oklch(0.18 0.06 280);          /* deep midnight */
+  --chart-1: var(--primary);
   --chart-2: var(--teal);
-  --chart-3: oklch(0.55 0.18 60);           /* amber */
-  --chart-4: oklch(0.52 0.18 295);          /* violet */
+  --chart-3: oklch(0.50 0.13 60);           /* amber */
+  --chart-4: oklch(0.55 0.03 262);
   --chart-5: var(--destructive);
 
-  --speech-bg: oklch(0.12 0.03 265);
-  --speech-panel: oklch(0.20 0.04 260);
+  --speech-bg: #081426;
+  --speech-panel: #0d1b30;
   --speech-accent: oklch(0.62 0.19 260);
   --speech-accent-soft: oklch(0.72 0.15 255);
   --speech-accent-strong: oklch(0.49 0.20 265);
@@ -62,7 +62,7 @@
   --speech-danger-rgb: 239 68 68;
   --speech-text-rgb: 255 255 255;
 
-  --radius: 0.75rem;                        /* 12px rounded cards */
+  --radius: 0.625rem;
 
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
@@ -75,42 +75,44 @@
 }
 
 .dark {
-  --background: oklch(0.12 0.02 280);
-  --foreground: oklch(0.93 0.005 280);
+  --teal: oklch(0.72 0.11 175);
 
-  --card: oklch(0.18 0.06 280);
-  --card-foreground: oklch(0.93 0.005 280);
+  --background: #0b0d14;
+  --foreground: #eef0f5;
+
+  --card: #11141c;
+  --card-foreground: var(--foreground);
   --surface: var(--card);
 
-  --popover: oklch(0.18 0.06 280);
-  --popover-foreground: oklch(0.93 0.005 280);
+  --popover: #1a1e28;
+  --popover-foreground: var(--foreground);
 
-  --primary: oklch(0.86 0.02 280);
-  --primary-foreground: oklch(0.18 0.06 280);
+  --primary: oklch(0.72 0.14 258);
+  --primary-foreground: #0b0d14;
 
-  --secondary: oklch(0.18 0.03 270);
-  --secondary-foreground: oklch(0.93 0.005 280);
+  --secondary: #1a1e28;
+  --secondary-foreground: var(--foreground);
 
-  --muted: oklch(0.24 0.02 280);
-  --muted-foreground: oklch(0.72 0.01 280);
+  --muted: #1a1e28;
+  --muted-foreground: #a3a9b8;
 
-  --accent: oklch(0.20 0.03 280);
-  --accent-foreground: oklch(0.93 0.005 280);
+  --accent: #1a1e28;
+  --accent-foreground: var(--foreground);
 
-  --destructive: oklch(0.55 0.18 25);
+  --destructive: oklch(0.68 0.17 25);
 
-  --border: oklch(1 0 0 / 10%);
+  --border: rgb(238 240 245 / 9%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.86 0.02 280);
+  --ring: var(--primary);
 
-  --chart-1: oklch(0.86 0.02 280);
+  --chart-1: var(--primary);
   --chart-2: var(--teal);
   --chart-3: oklch(0.65 0.18 60);
-  --chart-4: oklch(0.60 0.18 295);
+  --chart-4: oklch(0.68 0.03 262);
   --chart-5: var(--destructive);
 
-  --speech-bg: oklch(0.12 0.03 265);
-  --speech-panel: oklch(0.20 0.04 260);
+  --speech-bg: #081426;
+  --speech-panel: #0d1b30;
   --speech-accent: oklch(0.62 0.19 260);
   --speech-accent-soft: oklch(0.72 0.15 255);
   --speech-accent-strong: oklch(0.49 0.20 265);
@@ -197,6 +199,8 @@
 }
 
 .material-symbols-outlined {
+  /* 크기 유틸리티(text-*)가 함께 정하는 행간 때문에 아이콘 상자가 찌그러지지 않게 고정 */
+  line-height: 1;
   font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
 }
 
@@ -246,21 +250,23 @@
   animation: word-reveal 0.35s ease forwards;
 }
 
-/* Button glow effect */
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 40%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 16px 4px color-mix(in srgb, var(--primary) 30%, transparent);
-  }
-}
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
+/* 해돋이: 끝 상태가 기본 스타일이라 애니메이션을 꺼도 완성된 장면이 보인다 */
+@keyframes dawn-fade { from { opacity: 0; } }
+@keyframes dawn-sun { from { transform: translateY(70px); } }
+@keyframes sun-lift { from { transform: translateY(12px); } }
+@keyframes sun-fill { from { width: 0; } }
+@keyframes sun-travel { from { left: 0; } }
+.dawn-sky { animation: dawn-fade 4s ease-out 0.4s backwards; }
+.dawn-sun { animation: dawn-sun 4.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.8s backwards; }
+.dawn-window { animation: dawn-fade 0.35s ease-out backwards; }
+.sun-lift { animation: sun-lift 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s backwards; }
+.sun-fill { animation: sun-fill 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s backwards; }
+.sun-travel { animation: sun-travel 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s backwards; }
 
 @media (prefers-reduced-motion: reduce) {
+  .dawn-sky, .dawn-sun, .dawn-window, .sun-lift, .sun-fill, .sun-travel {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
@@ -268,7 +274,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .animate-pulse-glow,
   .animate-progress-indeterminate {
     animation: none;
   }
