@@ -124,7 +124,7 @@ class ResumeSessionQueryCountTest {
         assertThat(sessions.get(1).positionType()).isEqualTo("BE");
         assertThat(sessions.get(1).questionCount()).isEqualTo(3);
         assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
-        // PostgreSQL에서는 엔티티의 @Lob 글을 읽을 때 쿼리 수에 잡히지 않는 왕복이 생긴다.
+        // 이력서 본문 같은 긴 글까지 읽지 않도록 엔티티를 통째로 불러오지 않는다.
         assertThat(statistics.getEntityLoadCount()).isZero();
     }
 
