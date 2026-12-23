@@ -1,6 +1,7 @@
 package com.bluehour.domain.speechinterview.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -13,12 +14,14 @@ import java.util.List;
 @Embeddable
 public class SpeechAnswerFeedback {
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "speech_feedback_strengths", joinColumns = @JoinColumn(name = "answer_id"))
     @Column(name = "strength", length = 2000)
     @OrderColumn(name = "idx")
     private List<String> strengths = new ArrayList<>();
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "speech_feedback_improvements", joinColumns = @JoinColumn(name = "answer_id"))
     @Column(name = "improvement", length = 2000)
@@ -28,18 +31,21 @@ public class SpeechAnswerFeedback {
     @Column(name = "suggested_answer", columnDefinition = "text")
     private String suggestedAnswer;
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "speech_feedback_followups", joinColumns = @JoinColumn(name = "answer_id"))
     @Column(name = "followup", length = 2000)
     @OrderColumn(name = "idx")
     private List<String> followups = new ArrayList<>();
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "speech_feedback_delivery_strengths", joinColumns = @JoinColumn(name = "answer_id"))
     @Column(name = "delivery_strength", length = 2000)
     @OrderColumn(name = "idx")
     private List<String> deliveryStrengths = new ArrayList<>();
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "speech_feedback_delivery_improvements", joinColumns = @JoinColumn(name = "answer_id"))
     @Column(name = "delivery_improvement", length = 2000)

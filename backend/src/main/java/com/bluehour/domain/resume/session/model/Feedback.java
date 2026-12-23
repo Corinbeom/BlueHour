@@ -1,6 +1,7 @@
 package com.bluehour.domain.resume.session.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,12 +10,14 @@ import java.util.List;
 @Embeddable
 public class Feedback {
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "resume_feedback_strengths", joinColumns = @JoinColumn(name = "attempt_id"))
     @Column(name = "strength", length = 2000)
     @OrderColumn(name = "idx")
     private List<String> strengths = new ArrayList<>();
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "resume_feedback_improvements", joinColumns = @JoinColumn(name = "attempt_id"))
     @Column(name = "improvement", length = 2000)
@@ -25,18 +28,21 @@ public class Feedback {
     @Column(name = "suggested_answer")
     private String suggestedAnswer;
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "resume_feedback_followups", joinColumns = @JoinColumn(name = "attempt_id"))
     @Column(name = "followup", length = 2000)
     @OrderColumn(name = "idx")
     private List<String> followups = new ArrayList<>();
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "resume_feedback_delivery_strengths", joinColumns = @JoinColumn(name = "attempt_id"))
     @Column(name = "delivery_strength", length = 2000)
     @OrderColumn(name = "idx")
     private List<String> deliveryStrengths = new ArrayList<>();
 
+    @BatchSize(size = 50)
     @ElementCollection
     @CollectionTable(name = "resume_feedback_delivery_improvements", joinColumns = @JoinColumn(name = "attempt_id"))
     @Column(name = "delivery_improvement", length = 2000)

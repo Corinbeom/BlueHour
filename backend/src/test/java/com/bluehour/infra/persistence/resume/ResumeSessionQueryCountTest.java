@@ -1,7 +1,9 @@
 package com.bluehour.infra.persistence.resume;
 
+import com.bluehour.api.resume.session.dto.ResumeSessionResponse;
 import com.bluehour.domain.member.model.Member;
 import com.bluehour.domain.resume.model.InterviewQuestion;
+import com.bluehour.domain.resume.session.model.Feedback;
 import com.bluehour.domain.resume.session.model.ResumeQuestion;
 import com.bluehour.domain.resume.session.model.ResumeSession;
 import com.bluehour.domain.resume.session.model.ResumeSessionStatus;
@@ -124,5 +126,58 @@ class ResumeSessionQueryCountTest {
         assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
         // PostgreSQL에서는 엔티티의 @Lob 글을 읽을 때 쿼리 수에 잡히지 않는 왕복이 생긴다.
         assertThat(statistics.getEntityLoadCount()).isZero();
+    }
+
+    @Test
+    @DisplayName("세션 상세 조회 — 답변이 늘어도 쿼리 수가 늘지 않는다")
+    void 세션_상세_조회는_답변_수와_무관한_쿼리_수() {
+        Long oneAnswer = persistAnsweredSession(1);
+        Long tenAnswers = persistAnsweredSession(10);
+
+        long queriesForOne = countDetailQueries(oneAnswer, 1);
+        long queriesForTen = countDetailQueries(tenAnswers, 10);
+
+        // 세션 1 + 질문 1 + 답변 1 + 피드백 목록 5
+        assertThat(queriesForOne).isEqualTo(8);
+        assertThat(queriesForTen).isEqualTo(queriesForOne);
+    }
+
+    private Long persistAnsweredSession(int questionCount) {
+        ResumeSession session = new ResumeSession(member, "BE", "답변 세션", null);
+        session.attachFiles(new StoredFileRef("key", "resume.pdf", "application/pdf", 1024L), null);
+        session.markExtracted("이력서 텍스트", null);
+        List<ResumeQuestion> questions = new ArrayList<>();
+        for (int q = 0; q < questionCount; q++) {
+            ResumeQuestion question = new ResumeQuestion(
+                    q, "badge", 80, new InterviewQuestion("질문" + q, "의도", "키워드", "모범답안"));
+            question.addAttempt("답변" + q, new Feedback(
+                    List.of("강점A" + q, "강점B" + q), List.of("개선" + q), "제안" + q, List.of("꼬리" + q),
+                    List.of("전달 강점" + q), List.of("전달 개선" + q)));
+            questions.add(question);
+        }
+        session.markQuestionsReady(questions);
+        em.persist(session);
+        em.flush();
+        return session.getId();
+    }
+
+    private long countDetailQueries(Long sessionId, int expectedAnswers) {
+        em.clear();
+        statistics.clear();
+
+        ResumeSessionResponse response = ResumeSessionResponse.from(
+                sessionRepository.findById(sessionId).orElseThrow());
+
+        assertThat(response.questions()).hasSize(expectedAnswers);
+        for (int q = 0; q < expectedAnswers; q++) {
+            // 묶어 읽어도 각 답변의 피드백이 섞이지 않고 순서를 지킨다.
+            var attempt = response.questions().get(q).attempts().get(0);
+            assertThat(attempt.strengths()).containsExactly("강점A" + q, "강점B" + q);
+            assertThat(attempt.improvements()).containsExactly("개선" + q);
+            assertThat(attempt.followups()).containsExactly("꼬리" + q);
+            assertThat(attempt.deliveryStrengths()).containsExactly("전달 강점" + q);
+            assertThat(attempt.deliveryImprovements()).containsExactly("전달 개선" + q);
+        }
+        return statistics.getPrepareStatementCount();
     }
 }
