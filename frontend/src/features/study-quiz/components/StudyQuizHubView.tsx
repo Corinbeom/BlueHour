@@ -28,7 +28,7 @@ function statusConfig(status: string): StatusConfig {
       return {
         label: "생성 중",
         dotColor: "bg-amber-500",
-        textColor: "text-amber-600",
+        textColor: "text-amber-700 dark:text-amber-400",
       };
     case "FAILED":
       return {
@@ -79,16 +79,16 @@ export function StudyQuizHubView() {
       {/* ── Hero ── */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-bold text-foreground">CS 퀴즈</h1>
+          <h1 className="text-2xl font-bold text-foreground">CS 퀴즈</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             객관식 60% + 주관식 40%로 CS 지식을 점검하고 AI 피드백을 받아보세요.
           </p>
         </div>
         <Link
           href="/study-quiz/practice"
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
-          <span className="material-symbols-outlined text-sm">school</span>
+          <span className="material-symbols-outlined text-[18px]">school</span>
           새 세션 시작
         </Link>
       </div>
@@ -126,7 +126,7 @@ export function StudyQuizHubView() {
                   stat.iconCls
                 )}
               >
-                <span className="material-symbols-outlined text-[20px]">{stat.icon}</span>
+                <span className="material-symbols-outlined text-[18px]">{stat.icon}</span>
               </div>
               <div>
                 <p className="text-xl font-bold leading-none text-foreground">{stat.value}</p>
@@ -140,7 +140,7 @@ export function StudyQuizHubView() {
       {/* ── Session list ── */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-foreground">세션 이력</span>
+          <span className="text-sm font-medium text-foreground">세션 이력</span>
           {sessions.length > 0 && (
             <span className="text-xs text-muted-foreground">{sessions.length}개</span>
           )}
@@ -177,7 +177,7 @@ export function StudyQuizHubView() {
             <p className="text-sm text-muted-foreground">아직 퀴즈 기록이 없어요.</p>
             <Link
               href="/study-quiz/practice"
-              className="text-sm font-semibold text-primary hover:underline"
+              className="text-sm font-medium text-primary hover:underline"
             >
               첫 퀴즈 시작하기
             </Link>
@@ -229,21 +229,22 @@ function SessionCard({
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <div className={cn("size-1.5 rounded-full", cfg.dotColor)} />
-            <span className={cn("text-xs font-semibold", cfg.textColor)}>{cfg.label}</span>
+            <span className={cn("text-xs font-medium", cfg.textColor)}>{cfg.label}</span>
           </div>
           <Button
             variant="ghost"
             size="icon"
-            className="size-6 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive"
+            aria-label={`${session.title} 삭제`}
+            className="size-6 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 max-md:-m-2.5 max-md:size-11 max-md:opacity-100 pointer-coarse:opacity-100 hover:text-destructive"
             disabled={isDeleting}
             onClick={(e) => onDelete(e, session.id)}
           >
-            <span className="material-symbols-outlined text-sm">delete</span>
+            <span className="material-symbols-outlined text-[18px]">delete</span>
           </Button>
         </div>
 
         {/* Title */}
-        <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
+        <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
           {session.title}
         </p>
 
@@ -252,18 +253,18 @@ function SessionCard({
           {topics.slice(0, 2).map((t) => (
             <span
               key={t}
-              className="rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground"
+              className="rounded-md bg-muted px-2 py-0.5 tabular-nums text-xs font-medium text-muted-foreground"
             >
               {TOPIC_LABEL[t] ?? t}
             </span>
           ))}
           {topics.length > 2 && (
-            <span className="text-[11px] text-muted-foreground">+{topics.length - 2}</span>
+            <span className="text-xs text-muted-foreground">+{topics.length - 2}</span>
           )}
           {diffMeta && (
             <span
               className={cn(
-                "rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold",
+                "rounded-md border px-2 py-0.5 tabular-nums text-xs font-medium",
                 diffMeta.color
               )}
             >

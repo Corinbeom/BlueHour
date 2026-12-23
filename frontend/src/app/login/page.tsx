@@ -54,25 +54,25 @@ export default function LoginPage() {
         aria-hidden="true"
       />
       <div className="relative w-full max-w-[420px]">
-        <div className="rounded-2xl border border-white/10 bg-[#0d1b30]/95 p-6 sm:p-8">
+        <div className="rounded-xl border border-white/10 bg-[#0d1b30]/95 p-6 sm:p-8">
           <div className="text-center">
             <Image
               src="/logos/bluehour-wordmark-white.png"
-              alt="Bluehour"
+              alt="BlueHour"
               width={144}
               height={36}
               priority
               className="mx-auto"
             />
-            <h1 className="mt-8 text-2xl font-bold tracking-[-0.03em]">면접 준비를 이어가세요</h1>
-            <p className="mt-2 text-sm leading-6 text-white/52">소셜 계정으로 로그인하면 바로 시작할 수 있어요.</p>
+            <h1 className="mt-8 text-2xl font-bold tracking-[-0.02em]">면접 준비를 이어가세요</h1>
+            <p className="mt-2 text-sm leading-6 text-white/60">소셜 계정으로 로그인하면 바로 시작할 수 있어요.</p>
           </div>
 
           <div className="mt-8 space-y-3">
             <Button
               type="button"
               variant="outline"
-              className="h-12 w-full gap-3 border-white/15 bg-white text-sm font-semibold text-gray-800 hover:bg-white/90 disabled:bg-white/75"
+              className="h-12 w-full gap-3 border-white/15 bg-white text-sm font-medium text-gray-800 hover:bg-white/90 disabled:bg-white/75"
               disabled={!loginReady}
               onClick={() => startLogin("google")}
             >
@@ -81,7 +81,7 @@ export default function LoginPage() {
             </Button>
             <Button
               type="button"
-              className="h-12 w-full gap-3 bg-[#FEE500] text-sm font-semibold text-[#3C1E1E] hover:bg-[#F5DC00] disabled:bg-[#FEE500]/70 disabled:text-[#3C1E1E]/60"
+              className="h-12 w-full gap-3 bg-[#FEE500] text-sm font-medium text-[#3C1E1E] hover:bg-[#F5DC00] disabled:bg-[#FEE500]/70 disabled:text-[#3C1E1E]/60"
               disabled={!loginReady}
               onClick={() => startLogin("kakao")}
             >
@@ -98,22 +98,22 @@ export default function LoginPage() {
             >
               {isChecking && (
                 <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined animate-spin text-xl text-blue-300" aria-hidden="true">progress_activity</span>
+                  <span className="material-symbols-outlined animate-spin text-[18px] text-blue-300" aria-hidden="true">progress_activity</span>
                   <div>
-                    <p className="text-sm font-semibold">
+                    <p className="text-sm font-medium">
                       {serverStatus === "ready" ? "로그인 상태를 확인하고 있어요" : "서버 연결을 확인하고 있어요"}
                     </p>
-                    <p className="mt-0.5 text-xs text-white/48">잠시만 기다려 주세요.</p>
+                    <p className="mt-0.5 text-xs text-white/60">잠시만 기다려 주세요.</p>
                   </div>
                 </div>
               )}
               {serverStatus === "warming" && (
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined animate-spin text-xl text-blue-300" aria-hidden="true">progress_activity</span>
+                    <span className="material-symbols-outlined animate-spin text-[18px] text-blue-300" aria-hidden="true">progress_activity</span>
                     <div>
-                      <p className="text-sm font-semibold">서버가 시작되고 있어요</p>
-                      <p className="mt-0.5 text-xs text-white/48">첫 접속은 30~60초 정도 걸릴 수 있어요.</p>
+                      <p className="text-sm font-medium">서버가 시작되고 있어요</p>
+                      <p className="mt-0.5 text-xs text-white/60">첫 접속은 30~60초 정도 걸릴 수 있어요.</p>
                     </div>
                   </div>
                   <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
@@ -124,8 +124,8 @@ export default function LoginPage() {
               {serverStatus === "error" && (
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-red-300">서버에 연결할 수 없어요</p>
-                    <p className="mt-0.5 text-xs text-white/48">잠시 후 다시 시도해 주세요.</p>
+                    <p className="text-sm font-medium text-red-300">서버에 연결할 수 없어요</p>
+                    <p className="mt-0.5 text-xs text-white/60">잠시 후 다시 시도해 주세요.</p>
                   </div>
                   <Button
                     type="button"
@@ -140,16 +140,16 @@ export default function LoginPage() {
             </div>
           )}
 
-          <p className="mt-6 text-center text-xs leading-5 text-white/38">
+          <p className="mt-6 text-center text-xs leading-5 text-white/60">
             로그인하면 서비스 이용약관과 개인정보처리방침에 동의하게 됩니다.
           </p>
         </div>
 
         <Link
           href="/"
-          className="mx-auto mt-5 flex min-h-11 w-fit items-center gap-1.5 px-3 text-sm text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+          className="mx-auto mt-5 flex min-h-11 w-fit items-center gap-1.5 px-3 text-sm text-white/60 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
         >
-          <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
           랜딩으로 돌아가기
         </Link>
       </div>

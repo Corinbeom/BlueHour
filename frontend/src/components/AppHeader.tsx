@@ -11,6 +11,7 @@ import { AccountMenuItems } from "./AccountMenuItems";
 
 function headerLabel(pathname: string): string {
   if (pathname.startsWith("/coach")) return "AI 코치";
+  if (pathname.startsWith("/assistant")) return "AI 비서";
   if (pathname.startsWith("/application-tracker")) return "지원 현황";
   if (pathname.startsWith("/study-quiz")) return "CS 문제풀이";
   if (pathname.startsWith("/culture-fit")) return "컬처핏 면접";
@@ -32,12 +33,12 @@ export function AppHeader({ detailOpen, onToggleDetail }: AppHeaderProps) {
 
   return (
     <header className="flex h-12 flex-shrink-0 items-center justify-between border-b border-border bg-card px-6">
-      <span className="text-[13px] font-semibold text-foreground">{label}</span>
+      <span className="text-sm font-medium text-foreground">{label}</span>
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => setTheme(isDark ? "light" : "dark")}
-          className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          className="flex size-9 max-md:size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           aria-label={isDark ? "라이트 모드로 전환" : "다크 모드로 전환"}
           title={isDark ? "라이트 모드" : "다크 모드"}
         >

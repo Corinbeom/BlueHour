@@ -16,7 +16,7 @@ function ServerWarmingSplash({ onRetry }: { onRetry: () => void }) {
     <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-background">
       <Card className="w-full max-w-sm border-0 bg-transparent shadow-none">
         <CardContent className="flex flex-col items-center gap-6 pt-6">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
+          <div className="flex size-16 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <span className="material-symbols-outlined animate-spin text-3xl">
               progress_activity
             </span>
@@ -46,7 +46,7 @@ function ServerErrorSplash({ onRetry }: { onRetry: () => void }) {
     <div className="flex min-h-screen flex-col items-center justify-center gap-8 bg-background">
       <Card className="w-full max-w-sm border-0 bg-transparent shadow-none">
         <CardContent className="flex flex-col items-center gap-6 pt-6">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-destructive text-white shadow-lg shadow-destructive/25">
+          <div className="flex size-16 items-center justify-center rounded-xl bg-destructive text-primary-foreground">
             <span className="material-symbols-outlined text-3xl">
               cloud_off
             </span>

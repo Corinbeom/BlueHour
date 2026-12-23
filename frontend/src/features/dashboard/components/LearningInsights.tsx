@@ -132,10 +132,10 @@ export function LearningInsights({
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2">
-        <span className="material-symbols-outlined text-lg text-muted-foreground">
+        <span className="material-symbols-outlined text-[18px] text-muted-foreground">
           insights
         </span>
-        <h3 className="text-lg font-bold tracking-tight text-foreground">
+        <h3 className="text-xl font-bold text-foreground">
           학습 인사이트
         </h3>
       </div>
@@ -168,14 +168,14 @@ export function LearningInsights({
       </div>
 
       <div
-        className={`grid grid-cols-1 gap-4 ${hasRadarData ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
+        className={`grid grid-cols-1 gap-4 ${hasRadarData ? "lg:grid-cols-3": "lg:grid-cols-2"}`}
       >
         {/* Topic Distribution */}
         {quizSessions.length > 0 && (
           <Card>
             <CardContent className="p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h4 className="text-sm font-semibold text-foreground">
+                <h4 className="text-sm font-medium text-foreground">
                   토픽별 학습 분포
                 </h4>
                 <span className="text-xs text-muted-foreground">
@@ -186,7 +186,7 @@ export function LearningInsights({
               <div className="space-y-2.5">
                 {topicStats.map((t) => (
                   <div key={t.id} className="flex items-center gap-3">
-                    <span className="material-symbols-outlined w-5 text-center text-sm text-muted-foreground">
+                    <span className="material-symbols-outlined w-5 text-center text-[18px] text-muted-foreground">
                       {t.icon}
                     </span>
                     <span className="w-20 shrink-0 text-xs font-medium text-foreground">
@@ -195,15 +195,15 @@ export function LearningInsights({
                     <div className="relative h-5 flex-1 overflow-hidden rounded-full bg-muted">
                       {t.count > 0 ? (
                         <div
-                          className="flex h-full items-center rounded-full bg-primary transition-all duration-500"
+                          className="flex h-full items-center rounded-full bg-primary transition-[width] duration-500"
                           style={{ width: `${Math.max(t.pct, 8)}%` }}
                         >
-                          <span className="pl-2 text-[10px] font-bold text-primary-foreground">
+                          <span className="pl-2 text-xs font-bold text-primary-foreground">
                             {t.count}
                           </span>
                         </div>
                       ) : (
-                        <span className="flex h-full items-center pl-2.5 text-[10px] text-muted-foreground">
+                        <span className="flex h-full items-center pl-2.5 text-xs text-muted-foreground">
                           미학습
                         </span>
                       )}
@@ -219,7 +219,7 @@ export function LearningInsights({
         <Card>
           <CardContent className="p-5">
             <div className="mb-4 flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-foreground">
+              <h4 className="text-sm font-medium text-foreground">
                 주간 학습 활동
               </h4>
               <span className="text-xs text-muted-foreground">
@@ -249,19 +249,19 @@ export function LearningInsights({
                   const bar = (
                     <div className="flex flex-1 flex-col items-center gap-1.5">
                       {total > 0 && (
-                        <span className="text-[10px] font-semibold text-foreground">
+                        <span className="text-xs font-medium text-foreground">
                           {total}
                         </span>
                       )}
                       <div className="flex h-24 w-full items-end justify-center">
                         {total > 0 ? (
                           <div
-                            className="flex w-full max-w-8 flex-col justify-end overflow-hidden rounded-t-md transition-all duration-500"
+                            className="flex w-full max-w-8 flex-col justify-end overflow-hidden rounded-t-md transition-[height] duration-500"
                             style={{ height: `${heightPct}%` }}
                           >
                             {resumeCount > 0 && (
                               <div
-                                className={`w-full ${isToday ? "bg-primary/60" : "bg-primary/30"}`}
+                                className={`w-full ${isToday ? "bg-primary/60": "bg-primary/30"}`}
                                 style={{
                                   height:
                                     heightPct > 0
@@ -272,7 +272,7 @@ export function LearningInsights({
                             )}
                             {quizCount > 0 && (
                               <div
-                                className={`w-full ${isToday ? "bg-primary" : "bg-primary/60"}`}
+                                className={`w-full ${isToday ? "bg-primary": "bg-primary/60"}`}
                                 style={{
                                   height:
                                     heightPct > 0
@@ -290,7 +290,7 @@ export function LearningInsights({
                         )}
                       </div>
                       <span
-                        className={`text-[10px] ${isToday ? "font-bold text-foreground" : "text-muted-foreground"}`}
+                        className={`text-xs ${isToday ? "font-bold text-foreground": "text-muted-foreground"}`}
                       >
                         {DAY_LABELS[day.getDay()]}
                       </span>
@@ -307,7 +307,7 @@ export function LearningInsights({
                         {bar}
                       </TooltipTrigger>
                       <TooltipContent className="flex flex-col gap-0.5">
-                        <p className="font-semibold">{dayLabel}</p>
+                        <p className="font-medium">{dayLabel}</p>
                         {quizCount > 0 && <p>CS 퀴즈 {quizCount}세션</p>}
                         {resumeCount > 0 && <p>AI 면접 준비 {resumeCount}세션</p>}
                       </TooltipContent>
@@ -321,18 +321,18 @@ export function LearningInsights({
             <div className="mt-3 flex items-center justify-center gap-4">
               <div className="flex items-center gap-1.5">
                 <div className="size-2.5 rounded-sm bg-primary" />
-                <span className="text-[10px] text-muted-foreground">CS 퀴즈</span>
+                <span className="text-xs text-muted-foreground">CS 퀴즈</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="size-2.5 rounded-sm bg-primary/40" />
-                <span className="text-[10px] text-muted-foreground">AI 면접 준비</span>
+                <span className="text-xs text-muted-foreground">AI 면접 준비</span>
               </div>
             </div>
 
             {/* Resume Position Distribution (if data exists) */}
             {resumeSessions.length > 0 && (
               <div className="mt-5 border-t pt-4">
-                <h4 className="mb-2.5 text-xs font-semibold text-muted-foreground">
+                <h4 className="mb-2.5 text-xs font-medium text-muted-foreground">
                   이력서 포지션 분포
                 </h4>
                 <div className="flex flex-wrap gap-2">
@@ -362,7 +362,7 @@ export function LearningInsights({
           <Card>
             <CardContent className="p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h4 className="text-sm font-semibold text-foreground">
+                <h4 className="text-sm font-medium text-foreground">
                   토픽별 정답률
                 </h4>
                 <span className="text-xs text-muted-foreground">

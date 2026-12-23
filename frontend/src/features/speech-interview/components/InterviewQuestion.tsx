@@ -62,7 +62,7 @@ export function InterviewQuestion({ question, questionIndex, totalQuestions, tts
           {Array.from({ length: totalQuestions }, (_, i) => (
             <div
               key={i}
-              className={`rounded-full transition-all duration-300 ${
+              className={`rounded-full transition-colors ${
                 i < questionIndex
                   ? "h-1.5 w-5 bg-blue-400/50"
                   : i === questionIndex
@@ -72,7 +72,7 @@ export function InterviewQuestion({ question, questionIndex, totalQuestions, tts
             />
           ))}
         </div>
-        <span className="text-xs font-semibold tabular-nums text-white/35">
+        <span className="text-xs font-medium tabular-nums text-white/60">
           {questionIndex + 1} / {totalQuestions}
         </span>
       </div>
@@ -103,7 +103,7 @@ export function InterviewQuestion({ question, questionIndex, totalQuestions, tts
       {/* 질문 카드 */}
       <div className="w-full max-w-2xl">
         <div className="mb-3 flex items-center gap-2">
-          <span className="rounded-full bg-blue-500/12 px-3 py-1 text-xs font-semibold text-blue-300">
+          <span className="rounded-full bg-blue-500/12 px-3 py-1 text-xs font-medium text-blue-300">
             {question.badge}
           </span>
           {tts.isSupported && tts.isSpeaking && (
@@ -111,8 +111,8 @@ export function InterviewQuestion({ question, questionIndex, totalQuestions, tts
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 shadow-2xl backdrop-blur-sm">
-          <p className="text-xl font-semibold leading-relaxed text-white/90" aria-label={question.questionText}>
+        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-8 shadow-2xl backdrop-blur-sm">
+          <p className="text-xl font-medium leading-relaxed text-white/90" aria-label={question.questionText}>
             {words.map((word, i) => (
               <span
                 key={i}
@@ -129,7 +129,7 @@ export function InterviewQuestion({ question, questionIndex, totalQuestions, tts
       {/* TTS 에러 안내 */}
       {tts.isError && (
         <p className="flex items-center gap-1.5 text-xs text-amber-400/80">
-          <span className="material-symbols-outlined text-sm">warning</span>
+          <span className="material-symbols-outlined text-[18px]">warning</span>
           음성을 사용할 수 없습니다. 화면의 질문을 읽고 진행해 주세요.
         </p>
       )}
@@ -138,20 +138,20 @@ export function InterviewQuestion({ question, questionIndex, totalQuestions, tts
       <button
         onClick={handleDone}
         disabled={!btnReady}
-        className={`flex items-center gap-2 rounded-xl px-10 py-4 text-sm font-bold transition-all duration-300 ${
+        className={`flex items-center gap-2 rounded-lg px-10 py-4 text-sm font-bold transition-colors ${
           btnReady
-            ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500 scale-100"
-            : "cursor-not-allowed bg-white/5 text-white/20 scale-95"
+            ? "bg-blue-600 text-white hover:bg-blue-700"
+            : "cursor-not-allowed bg-white/5 text-white/60"
         }`}
       >
         {btnReady ? (
           <>
-            <span className="material-symbols-outlined text-sm">mic</span>
+            <span className="material-symbols-outlined text-[18px]">mic</span>
             답변 시작하기
           </>
         ) : (
           <>
-            <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+            <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
             준비 중...
           </>
         )}

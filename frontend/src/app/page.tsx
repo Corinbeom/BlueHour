@@ -58,21 +58,21 @@ const STARS = [
 
 function OverviewPreview() {
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0d1b30]/95 shadow-[0_28px_90px_rgba(0,0,0,0.22)]">
+    <div className="w-full overflow-hidden rounded-xl border border-white/10 bg-[#0d1b30]/95 shadow-[0_28px_90px_rgba(0,0,0,0.22)]">
       <div className="flex items-center justify-between border-b border-white/8 px-5 py-3">
-        <span className="text-xs font-semibold text-white/70">오늘의 다음 행동</span>
-        <span className="rounded-full bg-blue-400/10 px-2.5 py-1 text-[11px] font-medium text-blue-300">면접 준비</span>
+        <span className="text-xs font-medium text-white/70">오늘의 다음 행동</span>
+        <span className="rounded-full bg-blue-400/10 px-2.5 py-1 text-xs font-medium text-blue-300">면접 준비</span>
       </div>
       <div className="grid gap-4 p-5 sm:grid-cols-[1.35fr_0.65fr] sm:p-6">
         <div className="rounded-xl border border-white/10 bg-white/[0.035] p-5">
           <div className="flex size-9 items-center justify-center rounded-lg bg-blue-500/15 text-blue-300">
-            <span className="material-symbols-outlined text-xl" aria-hidden="true">play_circle</span>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
           </div>
-          <p className="mt-5 text-lg font-semibold text-white">이력서 기반 면접 준비를 시작하세요</p>
-          <p className="mt-2 max-w-md text-sm leading-6 text-white/50">
+          <p className="mt-5 text-lg font-medium text-white">이력서 기반 면접 준비를 시작하세요</p>
+          <p className="mt-2 max-w-md text-sm leading-6 text-white/60">
             이력서를 분석해 예상 질문을 만들고, 답변 피드백을 한 흐름에서 이어갑니다.
           </p>
-          <div className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-blue-500 px-4 text-sm font-semibold text-white">
+          <div className="mt-6 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white">
             면접 준비 시작하기
           </div>
         </div>
@@ -85,8 +85,8 @@ function OverviewPreview() {
               transition={{ duration: 0.4, delay: 0.2 + index * 0.08 }}
               className="rounded-xl border border-white/10 bg-white/[0.035] p-4"
             >
-              <p className="text-[11px] text-white/45">{label}</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
+              <p className="text-xs text-white/60">{label}</p>
+              <p className="mt-2 text-2xl font-medium text-white">{value}</p>
             </motion.div>
           ))}
         </div>
@@ -99,19 +99,19 @@ function InterviewPreview() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="rounded-full bg-blue-400/12 px-2.5 py-1 text-[11px] font-semibold text-blue-300">기술 심화</span>
-        <span className="text-xs text-white/38">질문 2 / 5</span>
+        <span className="rounded-full bg-blue-400/12 px-2.5 py-1 text-xs font-medium text-blue-300">기술 심화</span>
+        <span className="text-xs text-white/60">질문 2 / 5</span>
       </div>
       <div className="rounded-xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
-        <p className="text-xs text-white/42">예상 질문</p>
+        <p className="text-xs text-white/60">예상 질문</p>
         <p className="mt-2 text-sm font-medium leading-6 text-white/88 sm:text-base">
           트래픽이 급증했을 때 현재 시스템의 병목을 어떻게 찾고 개선하시겠어요?
         </p>
       </div>
       <div className="rounded-xl border border-white/10 bg-white/[0.025] p-4">
-        <p className="text-xs text-white/42">AI 피드백</p>
+        <p className="text-xs text-white/60">AI 피드백</p>
         <div className="mt-3 flex items-start gap-2.5">
-          <span className="material-symbols-outlined text-lg text-emerald-400" aria-hidden="true">check_circle</span>
+          <span className="material-symbols-outlined text-[18px] text-emerald-400" aria-hidden="true">check_circle</span>
           <p className="text-xs leading-5 text-white/64">측정 지표와 개선 순서가 명확해요. 실제 장애 경험을 더하면 답변이 단단해집니다.</p>
         </div>
       </div>
@@ -125,10 +125,10 @@ function QuizPreview() {
       <div className="flex items-center justify-between">
         <div className="flex gap-1.5">
           {['OS', 'NETWORK', 'DB'].map((topic) => (
-            <span key={topic} className="rounded-md bg-blue-400/10 px-2 py-1 text-[10px] font-semibold text-blue-300">{topic}</span>
+            <span key={topic} className="rounded-md bg-blue-400/10 px-2 py-1 text-xs font-medium text-blue-300">{topic}</span>
           ))}
         </div>
-        <span className="text-xs text-white/38">7 / 10</span>
+        <span className="text-xs text-white/60">7 / 10</span>
       </div>
       <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
         <p className="text-sm font-medium leading-6 text-white/88">TCP와 UDP의 차이로 올바른 설명은?</p>
@@ -138,7 +138,7 @@ function QuizPreview() {
               key={choice}
               className={index === 1
                 ? "flex min-h-11 items-center rounded-lg border border-emerald-400/30 bg-emerald-400/8 px-3 text-xs text-emerald-300"
-                : "flex min-h-11 items-center rounded-lg border border-white/8 bg-white/[0.02] px-3 text-xs text-white/52"}
+                : "flex min-h-11 items-center rounded-lg border border-white/8 bg-white/[0.02] px-3 text-xs text-white/60"}
             >
               {String.fromCharCode(65 + index)}. {choice}
             </div>
@@ -151,9 +151,9 @@ function QuizPreview() {
 
 function TrackerPreview() {
   const entries = [
-    { company: "Blue Labs", role: "Backend Engineer", status: "면접 진행", color: "text-amber-300 bg-amber-300/10" },
-    { company: "Orbit", role: "Platform Engineer", status: "서류 통과", color: "text-blue-300 bg-blue-300/10" },
-    { company: "Daybreak", role: "Software Engineer", status: "지원 완료", color: "text-white/58 bg-white/6" },
+    { company: "Blue Labs", role: "Backend Engineer", status: "면접", color: "text-amber-300 bg-amber-300/10" },
+    { company: "Orbit", role: "Platform Engineer", status: "서류 합격", color: "text-blue-300 bg-blue-300/10" },
+    { company: "Daybreak", role: "Software Engineer", status: "지원", color: "text-white/60 bg-white/6" },
   ];
 
   return (
@@ -161,8 +161,8 @@ function TrackerPreview() {
       <div className="grid grid-cols-3 gap-2">
         {[["전체", "8"], ["진행 중", "3"], ["면접", "2"]].map(([label, value]) => (
           <div key={label} className="rounded-lg border border-white/8 bg-white/[0.025] p-3">
-            <p className="text-[10px] text-white/38">{label}</p>
-            <p className="mt-1 text-lg font-semibold text-white">{value}</p>
+            <p className="text-xs text-white/60">{label}</p>
+            <p className="mt-1 text-lg font-medium text-white">{value}</p>
           </div>
         ))}
       </div>
@@ -173,10 +173,10 @@ function TrackerPreview() {
               {entry.company.charAt(0)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white/82">{entry.company}</p>
-              <p className="mt-0.5 truncate text-[11px] text-white/38">{entry.role}</p>
+              <p className="truncate text-sm font-medium text-white/82">{entry.company}</p>
+              <p className="mt-0.5 truncate text-xs text-white/60">{entry.role}</p>
             </div>
-            <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${entry.color}`}>{entry.status}</span>
+            <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${entry.color}`}>{entry.status}</span>
           </div>
         ))}
       </div>
@@ -186,13 +186,13 @@ function TrackerPreview() {
 
 function FeaturePreview({ feature, reducedMotion }: { feature: Feature; reducedMotion: boolean | null }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b192d]/95 shadow-[0_28px_90px_rgba(0,0,0,0.24)]">
+    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0b192d]/95 shadow-[0_28px_90px_rgba(0,0,0,0.24)]">
       <div className="flex items-center justify-between border-b border-white/8 px-5 py-3.5">
         <div className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-blue-400" />
-          <span className="text-xs font-semibold text-white/62">Bluehour workspace</span>
+          <span className="text-xs font-medium text-white/62">BlueHour workspace</span>
         </div>
-        <span className="text-[11px] text-white/30">{feature.number} / 03</span>
+        <span className="text-xs text-white/60">{feature.number} / 03</span>
       </div>
       <div className="p-5 sm:p-6">
         <AnimatePresence mode="wait" initial={false}>
@@ -217,17 +217,17 @@ function FeatureCopy({ feature }: { feature: Feature }) {
   return (
     <div>
       <div className="flex items-center gap-3 text-blue-300">
-        <span className="font-mono text-xs">{feature.number}</span>
+        <span className="tabular-nums text-xs">{feature.number}</span>
         <span className="h-px w-8 bg-blue-300/45" />
-        <span className="text-xs font-semibold">{feature.eyebrow}</span>
+        <span className="text-xs font-medium">{feature.eyebrow}</span>
       </div>
-      <h3 className="mt-5 text-3xl font-bold tracking-[-0.035em] text-white sm:text-4xl">{feature.title}</h3>
-      <p className="mt-5 max-w-lg text-sm leading-7 text-white/58 sm:text-base">{feature.description}</p>
+      <h3 className="mt-5 text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl">{feature.title}</h3>
+      <p className="mt-5 max-w-lg text-sm leading-7 text-white/60 sm:text-base">{feature.description}</p>
       <p className="mt-4 max-w-lg text-sm font-medium leading-6 text-white/82">{feature.outcome}</p>
       <ul className="mt-7 grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
         {feature.points.map((point) => (
-          <li key={point} className="flex items-center gap-2 text-sm text-white/58">
-            <span className="material-symbols-outlined text-base text-blue-300" aria-hidden="true">check</span>
+          <li key={point} className="flex items-center gap-2 text-sm text-white/60">
+            <span className="material-symbols-outlined text-[18px] text-blue-300" aria-hidden="true">check</span>
             {point}
           </li>
         ))}
@@ -265,11 +265,11 @@ export default function Home() {
 
       <header className="relative z-20 border-b border-white/8 bg-[#081426]/55 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
-          <Image src="/logos/bluehour-wordmark-white.png" alt="Bluehour" width={132} height={33} priority />
+          <Image src="/logos/bluehour-wordmark-white.png" alt="BlueHour" width={132} height={33} priority />
           <Link
             href="/login"
             onClick={() => track("CTA_Start_Free_Click", { location: "header" })}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 bg-white/8 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/15 bg-white/8 px-4 text-sm font-medium text-white transition-colors hover:bg-white/14 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
           >
             무료로 시작하기
           </Link>
@@ -285,20 +285,20 @@ export default function Home() {
             style={prefersReducedMotion ? undefined : { y: heroY, opacity: heroOpacity }}
             className="flex max-w-3xl flex-col items-center"
           >
-            <p className="text-sm font-semibold text-blue-300">이력서에서 시작하는 면접 준비</p>
-            <h1 className="mt-5 text-balance text-4xl font-bold tracking-[-0.04em] text-white sm:text-6xl sm:leading-[1.08]">
+            <p className="text-sm font-medium text-blue-300">이력서에서 시작하는 면접 준비</p>
+            <h1 className="mt-5 text-balance text-4xl font-bold tracking-[-0.02em] text-white sm:text-6xl sm:leading-[1.08]">
               다음 면접을 위한 준비를 한곳에서
             </h1>
-            <p className="mt-6 max-w-2xl text-pretty text-base leading-7 text-white/58 sm:text-lg">
+            <p className="mt-6 max-w-2xl text-pretty text-base leading-7 text-white/60 sm:text-lg">
               맞춤 면접 연습부터 CS 학습, 지원 현황까지. 지금 필요한 다음 행동에 집중하세요.
             </p>
             <Link
               href="/login"
               onClick={() => track("CTA_Start_Free_Click", { location: "hero" })}
-              className="mt-9 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#081426]"
+              className="mt-9 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#081426]"
             >
               무료로 시작하기
-              <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
             </Link>
           </motion.div>
 
@@ -316,11 +316,11 @@ export default function Home() {
         <section className="border-y border-white/8 bg-[#071326]/36 px-5 sm:px-6" aria-labelledby="features-title">
           <div className="mx-auto max-w-6xl py-18 sm:py-24">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold text-blue-300">하나의 준비 흐름</p>
-              <h2 id="features-title" className="mt-3 text-3xl font-bold tracking-[-0.035em] sm:text-4xl">
+              <p className="text-sm font-medium text-blue-300">하나의 준비 흐름</p>
+              <h2 id="features-title" className="mt-3 text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
                 스크롤하며 확인하는 BlueHour
               </h2>
-              <p className="mt-4 text-sm leading-7 text-white/52 sm:text-base">
+              <p className="mt-4 text-sm leading-7 text-white/60 sm:text-base">
                 이력서에서 시작한 준비가 면접 연습과 기본기 학습, 지원 관리까지 자연스럽게 이어집니다.
               </p>
             </div>
@@ -384,13 +384,13 @@ export default function Home() {
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="relative"
           >
-            <p className="text-sm font-semibold text-blue-200">BEFORE YOUR SUNRISE</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-[-0.035em] sm:text-5xl">오늘의 준비를 시작해 보세요</h2>
-            <p className="mt-5 text-sm text-white/58 sm:text-base">복잡한 설정 없이 로그인하고 바로 시작할 수 있어요.</p>
+            <p className="text-sm font-medium text-blue-200">Before your sunrise</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-[-0.02em] sm:text-5xl">오늘의 준비를 시작해 보세요</h2>
+            <p className="mt-5 text-sm text-white/60 sm:text-base">복잡한 설정 없이 로그인하고 바로 시작할 수 있어요.</p>
             <Link
               href="/login"
               onClick={() => track("CTA_Start_Free_Click", { location: "footer" })}
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-lg bg-blue-500 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#081426]"
+              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-lg bg-blue-600 px-6 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#081426]"
             >
               무료로 시작하기
             </Link>
@@ -400,8 +400,8 @@ export default function Home() {
 
       <footer className="relative z-10 border-t border-white/8 px-5 py-7 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <Image src="/logos/bluehour-wordmark-white.png" alt="Bluehour" width={96} height={24} className="opacity-50" />
-          <p className="text-xs text-white/32">© {new Date().getFullYear()} Bluehour</p>
+          <Image src="/logos/bluehour-wordmark-white.png" alt="BlueHour" width={96} height={24} className="opacity-50" />
+          <p className="text-xs text-white/60">© {new Date().getFullYear()} BlueHour</p>
         </div>
       </footer>
     </div>

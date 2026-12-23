@@ -40,7 +40,7 @@ export function InterviewClosing({ tts, onDone }: Props) {
         <span className="material-symbols-outlined text-3xl text-green-400">check_circle</span>
       </div>
       <h2 className="mt-4 text-xl font-bold text-white">수고하셨습니다</h2>
-      <p className="mt-2 text-sm text-white/45">분석을 시작했습니다. 잠시 후 확인하실 수 있습니다.</p>
+      <p className="mt-2 text-sm text-white/60">분석을 시작했습니다. 잠시 후 확인하실 수 있습니다.</p>
       <div className="mt-4 h-1 w-32 mx-auto overflow-hidden rounded-full bg-white/10">
         <div className="h-full animate-progress-indeterminate rounded-full bg-green-500" />
       </div>

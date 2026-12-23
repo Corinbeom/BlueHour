@@ -46,11 +46,11 @@ export function InterviewReportView() {
       <div className="flex items-center gap-3">
         <Link href="/resume-analyzer">
           <Button variant="ghost" size="icon" className="size-8">
-            <span className="material-symbols-outlined text-lg">arrow_back</span>
+            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
           </Button>
         </Link>
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
+          <h1 className="text-xl font-bold text-foreground">
             면접 연습 리포트
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -108,7 +108,7 @@ export function InterviewReportView() {
                   <span className="material-symbols-outlined text-[18px] text-primary">
                     psychology
                   </span>
-                  <p className="text-sm font-semibold text-muted-foreground">
+                  <p className="text-sm font-medium text-muted-foreground">
                     AI 누적 코칭 분석
                   </p>
                 </div>
@@ -121,7 +121,7 @@ export function InterviewReportView() {
                         onClick={() => coaching.mutate()}
                         disabled={coaching.isPending || isInCooldown}
                       >
-                        <span className="material-symbols-outlined mr-1 text-sm">
+                        <span className="material-symbols-outlined mr-1 text-[18px]">
                           refresh
                         </span>
                         재분석
@@ -139,7 +139,7 @@ export function InterviewReportView() {
                       onClick={() => coaching.mutate()}
                       disabled={coaching.isPending}
                     >
-                      <span className="material-symbols-outlined mr-1 text-sm">
+                      <span className="material-symbols-outlined mr-1 text-[18px]">
                         auto_awesome
                       </span>
                       AI 코칭 분석 시작
@@ -198,13 +198,13 @@ function CoachingReportCard({ report }: { report: CoachingReport }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="text-sm font-semibold text-foreground">종합 평가</p>
+        <p className="text-sm font-medium text-foreground">종합 평가</p>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{report.overallAssessment}</p>
       </div>
       <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-4">
         <span className="material-symbols-outlined mt-0.5 text-[18px] text-primary">flag</span>
         <div>
-          <p className="text-sm font-semibold text-primary">다음 연습</p>
+          <p className="text-sm font-medium text-primary">다음 연습</p>
           <p className="mt-1 text-sm leading-relaxed text-foreground">{report.nextSteps}</p>
         </div>
       </div>
@@ -212,10 +212,10 @@ function CoachingReportCard({ report }: { report: CoachingReport }) {
       {/* ── Growth Trajectory ── */}
       <div className="rounded-xl border border-border bg-background px-4 py-4">
         <div className="mb-2 flex items-center gap-1.5">
-          <span className="material-symbols-outlined text-base text-muted-foreground">
+          <span className="material-symbols-outlined text-[18px] text-muted-foreground">
             trending_up
           </span>
-          <p className="text-sm font-semibold text-muted-foreground">성장 궤적</p>
+          <p className="text-sm font-medium text-muted-foreground">성장 궤적</p>
         </div>
         <p className="text-sm leading-relaxed text-foreground">
           {report.growthTrajectory}
@@ -225,7 +225,7 @@ function CoachingReportCard({ report }: { report: CoachingReport }) {
       {/* ── Strengths & Weaknesses ── */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-border bg-background px-4 py-4">
-          <p className="mb-3 text-sm font-semibold" style={{ color: C.green }}>
+          <p className="mb-3 text-sm font-medium" style={{ color: C.green }}>
             지속적 강점
           </p>
           {report.persistentStrengths.length === 0 ? (
@@ -249,7 +249,7 @@ function CoachingReportCard({ report }: { report: CoachingReport }) {
         </div>
 
         <div className="rounded-xl border border-border bg-background px-4 py-4">
-          <p className="mb-3 text-sm font-semibold" style={{ color: C.amber }}>
+          <p className="mb-3 text-sm font-medium" style={{ color: C.amber }}>
             반복적 약점
           </p>
           {report.persistentWeaknesses.length === 0 ? (
@@ -277,8 +277,8 @@ function CoachingReportCard({ report }: { report: CoachingReport }) {
       {report.learningPlan.length > 0 && (
         <div>
           <div className="mb-3 flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-base text-primary">school</span>
-            <p className="text-sm font-semibold text-muted-foreground">맞춤 학습 계획</p>
+            <span className="material-symbols-outlined text-[18px] text-primary">school</span>
+            <p className="text-sm font-medium text-muted-foreground">맞춤 학습 계획</p>
           </div>
           <div className="flex flex-col gap-2">
             {report.learningPlan.map((item) => (
@@ -301,12 +301,12 @@ function LearningPlanItem({ item }: { item: CoachingLearningPlanItem }) {
       <div className="px-4 py-3.5">
         <div className="mb-2 flex items-center gap-2">
           <span
-            className="flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+            className="flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-primary-foreground"
             style={{ background: priorityColor }}
           >
             {item.priority}
           </span>
-          <span className="text-sm font-semibold text-foreground">{item.area}</span>
+          <span className="text-sm font-medium text-foreground">{item.area}</span>
         </div>
         <p className="mb-1.5 text-sm leading-relaxed text-muted-foreground">
           {item.action}

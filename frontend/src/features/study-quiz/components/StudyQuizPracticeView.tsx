@@ -134,7 +134,7 @@ export function StudyQuizPracticeView() {
       <div className="mx-auto flex max-w-xl flex-col gap-6">
         {/* Hero */}
         <div>
-          <h1 className="text-[22px] font-bold text-foreground">CS 퀴즈</h1>
+          <h1 className="text-2xl font-bold text-foreground">CS 퀴즈</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             객관식 60% + 주관식 40%로 CS 지식을 점검하고 AI 피드백을 받아보세요.
           </p>
@@ -152,7 +152,7 @@ export function StudyQuizPracticeView() {
 
           {/* 난이도 */}
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               난이도
             </p>
             <div className="flex gap-2">
@@ -162,7 +162,7 @@ export function StudyQuizPracticeView() {
                   type="button"
                   onClick={() => setDifficulty(d.id)}
                   className={cn(
-                    "flex-1 rounded-full border px-3 py-2 text-sm font-semibold transition-all",
+                    "flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors",
                     d.id === difficulty
                       ? d.color
                       : "border-border text-muted-foreground hover:bg-accent"
@@ -176,9 +176,9 @@ export function StudyQuizPracticeView() {
 
           {/* 토픽 */}
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               토픽{" "}
-              <span className="text-[10px] font-normal normal-case text-muted-foreground/70">
+              <span className="text-xs font-normal normal-case text-muted-foreground/70">
                 복수 선택
               </span>
             </p>
@@ -195,7 +195,7 @@ export function StudyQuizPracticeView() {
                       )
                     }
                     className={cn(
-                      "flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-all",
+                      "flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors",
                       checked
                         ? "border-primary/30 bg-primary/5 text-foreground"
                         : "border-border text-muted-foreground hover:bg-accent"
@@ -203,7 +203,7 @@ export function StudyQuizPracticeView() {
                   >
                     <span
                       className={cn(
-                        "material-symbols-outlined shrink-0 text-base",
+                        "material-symbols-outlined shrink-0 text-[18px]",
                         checked ? "text-primary" : "text-muted-foreground"
                       )}
                     >
@@ -219,7 +219,7 @@ export function StudyQuizPracticeView() {
 
           {/* 문항 수 */}
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               문항 수
             </p>
             <div className="flex gap-2">
@@ -229,7 +229,7 @@ export function StudyQuizPracticeView() {
                   type="button"
                   onClick={() => setQuestionCount(n)}
                   className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-all",
+                    "flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-medium transition-colors",
                     n === questionCount
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border text-muted-foreground hover:bg-accent"
@@ -246,18 +246,18 @@ export function StudyQuizPracticeView() {
             type="button"
             disabled={!user || selectedTopics.length === 0 || isBusy}
             onClick={() => void onCreateSession()}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
             {createSession.isPending ? (
               <>
-                <span className="material-symbols-outlined animate-spin text-sm">
+                <span className="material-symbols-outlined animate-spin text-[18px]">
                   progress_activity
                 </span>
                 AI가 문제를 생성하고 있어요...
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-sm">school</span>
+                <span className="material-symbols-outlined text-[18px]">school</span>
                 세션 생성하기
               </>
             )}
@@ -277,13 +277,13 @@ export function StudyQuizPracticeView() {
       <div className="hidden md:flex w-[220px] shrink-0 flex-col bg-card border-r border-border sticky top-0 max-h-[calc(100vh-3rem)] overflow-hidden">
         {/* 헤더 */}
         <div className="flex flex-col gap-2 border-b border-border px-4 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground truncate">
+          <p className="text-xs text-muted-foreground truncate">
             {effectiveSession.title || "CS 퀴즈"}
           </p>
           {diffMeta && (
             <span
               className={cn(
-                "w-fit rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+                "w-fit rounded-full border px-2 py-0.5 text-xs font-medium",
                 diffMeta.color
               )}
             >
@@ -292,12 +292,12 @@ export function StudyQuizPracticeView() {
           )}
           <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-primary transition-all duration-300"
+              className="h-full rounded-full bg-primary transition-[width] duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <p className="text-[11px] text-muted-foreground">
-            <span className="font-semibold text-foreground">{attemptedCount}</span> /{" "}
+          <p className="text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">{attemptedCount}</span> /{" "}
             {totalCount} 완료
           </p>
         </div>
@@ -310,23 +310,23 @@ export function StudyQuizPracticeView() {
 
             let circleClass = "bg-border text-muted-foreground";
             let circleContent: React.ReactNode = (
-              <span className="text-[10px] font-bold">{idx + 1}</span>
+              <span className="text-xs font-bold">{idx + 1}</span>
             );
 
             if (attempt) {
               if (q.type === "MULTIPLE_CHOICE") {
                 circleClass = attempt.correct
-                  ? "bg-teal text-white"
-                  : "bg-destructive text-white";
+                  ? "bg-teal text-primary-foreground"
+                  : "bg-destructive text-primary-foreground";
                 circleContent = (
-                  <span className="material-symbols-outlined text-[12px]">
+                  <span className="material-symbols-outlined text-[18px]">
                     {attempt.correct ? "check" : "close"}
                   </span>
                 );
               } else {
                 circleClass = "bg-primary text-primary-foreground";
                 circleContent = (
-                  <span className="material-symbols-outlined text-[12px]">check</span>
+                  <span className="material-symbols-outlined text-[18px]">check</span>
                 );
               }
             } else if (isActive) {
@@ -354,7 +354,7 @@ export function StudyQuizPracticeView() {
                 <div className="min-w-0">
                   <span
                     className={cn(
-                      "block text-[11px] font-semibold",
+                      "block text-xs font-medium",
                       attempt
                         ? q.type === "MULTIPLE_CHOICE"
                           ? attempt.correct
@@ -381,16 +381,16 @@ export function StudyQuizPracticeView() {
           <button
             type="button"
             onClick={resetSession}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted"
           >
-            <span className="material-symbols-outlined text-sm">add</span>
+            <span className="material-symbols-outlined text-[18px]">add</span>
             새 세션 시작
           </button>
           <Link
             href="/study-quiz"
-            className="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
+            className="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted"
           >
-            <span className="material-symbols-outlined text-sm">arrow_back</span>
+            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
             세션 목록
           </Link>
         </div>
@@ -410,17 +410,17 @@ export function StudyQuizPracticeView() {
             {/* 질문 헤더 */}
             <div className="border-b border-border bg-card px-6 py-5">
               <div className="mb-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
+                <span className="rounded-full bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary">
                   {TOPIC_LABEL[activeQuestion.topic] ?? activeQuestion.topic}
                 </span>
-                <span className="rounded-full bg-muted px-3 py-0.5 text-xs font-semibold text-muted-foreground">
+                <span className="rounded-full bg-muted px-3 py-0.5 text-xs font-medium text-muted-foreground">
                   {activeQuestion.type === "MULTIPLE_CHOICE" ? "객관식" : "주관식"}
                 </span>
-                <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+                <span className="ml-auto tabular-nums text-xs text-muted-foreground">
                   Q {activeIndex + 1} / {totalCount}
                 </span>
               </div>
-              <p className="text-[17px] font-semibold leading-relaxed text-foreground">
+              <p className="text-base font-medium leading-relaxed text-foreground">
                 {activeQuestion.prompt}
               </p>
             </div>
@@ -445,8 +445,8 @@ export function StudyQuizPracticeView() {
                         ? "border-teal bg-teal/10"
                         : "border-destructive bg-destructive/10";
                       circleStyle = activeAttempt.correct
-                        ? "border-teal bg-teal text-white"
-                        : "border-destructive bg-destructive text-white";
+                        ? "border-teal bg-teal text-primary-foreground"
+                        : "border-destructive bg-destructive text-primary-foreground";
                     }
 
                     return (
@@ -461,7 +461,7 @@ export function StudyQuizPracticeView() {
                           }))
                         }
                         className={cn(
-                          "flex w-full items-center gap-3 rounded-xl border p-4 text-left transition-all",
+                          "flex w-full items-center gap-3 rounded-xl border p-4 text-left transition-colors",
                           hasAttempt ? "cursor-default" : "cursor-pointer",
                           choiceStyle
                         )}
@@ -473,7 +473,7 @@ export function StudyQuizPracticeView() {
                           )}
                         >
                           {hasAttempt && selected ? (
-                            <span className="material-symbols-outlined text-sm">
+                            <span className="material-symbols-outlined text-[18px]">
                               {activeAttempt.correct ? "check" : "close"}
                             </span>
                           ) : (
@@ -487,9 +487,9 @@ export function StudyQuizPracticeView() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
-                  <span className="text-[13px] font-semibold text-foreground">내 답변</span>
+                  <span className="text-sm font-medium text-foreground">내 답변</span>
                   <Textarea
-                    className="min-h-[200px] resize-none border border-primary/25 p-4 text-[15px] leading-relaxed placeholder:text-muted-foreground/50 focus-visible:ring-primary/20 disabled:cursor-default disabled:opacity-70"
+                    className="min-h-[200px] resize-none border border-primary/25 p-4 text-base leading-relaxed placeholder:text-muted-foreground/50 focus-visible:ring-primary/20 disabled:cursor-default disabled:opacity-70"
                     placeholder="답변을 작성해 주세요."
                     disabled={!!activeAttempt}
                     value={saAnswerByQuestion[activeQuestion.id] ?? ""}
@@ -511,7 +511,7 @@ export function StudyQuizPracticeView() {
               )}
 
               {submitAttempt.error && (
-                <p className="text-sm font-semibold text-destructive">
+                <p className="text-sm font-medium text-destructive">
                   제출 오류:{" "}
                   {submitAttempt.error instanceof Error
                     ? submitAttempt.error.message
@@ -526,9 +526,9 @@ export function StudyQuizPracticeView() {
                 type="button"
                 disabled={activeIndex <= 0}
                 onClick={() => goToQuestion(-1)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-4 py-2 text-sm max-md:min-h-11 font-medium text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
               >
-                <span className="material-symbols-outlined text-sm">arrow_back</span>
+                <span className="material-symbols-outlined text-[18px]">arrow_back</span>
                 이전
               </button>
 
@@ -544,10 +544,10 @@ export function StudyQuizPracticeView() {
                     type="button"
                     disabled={activeIndex >= totalCount - 1}
                     onClick={() => goToQuestion(1)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2 text-sm max-md:min-h-11 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                   >
                     다음
-                    <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                   </button>
                 ) : (
                   <button
@@ -560,18 +560,18 @@ export function StudyQuizPracticeView() {
                         !(saAnswerByQuestion[activeQuestion.id] ?? "").trim())
                     }
                     onClick={() => void onSubmit()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2 text-sm max-md:min-h-11 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                   >
                     {submitAttempt.isPending ? (
                       <>
-                        <span className="material-symbols-outlined animate-spin text-sm">
+                        <span className="material-symbols-outlined animate-spin text-[18px]">
                           progress_activity
                         </span>
                         채점 중...
                       </>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined text-sm">send</span>
+                        <span className="material-symbols-outlined text-[18px]">send</span>
                         제출하고 피드백 받기
                       </>
                     )}
@@ -587,17 +587,17 @@ export function StudyQuizPracticeView() {
       {activeQuestion && (
         <div className="hidden 2xl:flex w-[240px] shrink-0 flex-col bg-card border-l border-border sticky top-0 max-h-[calc(100vh-3rem)] overflow-y-auto">
           <div className="border-b border-border px-4 py-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               문제 정보
             </p>
           </div>
           <div className="flex flex-col gap-5 px-4 py-4">
             {/* 토픽 */}
             <div>
-              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <p className="mb-1.5 text-xs text-muted-foreground">
                 토픽
               </p>
-              <span className="inline-block rounded-lg bg-primary/10 px-3 py-1.5 text-[13px] font-semibold text-primary">
+              <span className="inline-block rounded-lg bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
                 {TOPIC_LABEL[activeQuestion.topic] ?? activeQuestion.topic}
               </span>
             </div>
@@ -605,12 +605,12 @@ export function StudyQuizPracticeView() {
             {/* 난이도 */}
             {diffMeta && (
               <div>
-                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                <p className="mb-1.5 text-xs text-muted-foreground">
                   난이도
                 </p>
                 <span
                   className={cn(
-                    "inline-block rounded-lg border px-3 py-1.5 text-[13px] font-semibold",
+                    "inline-block rounded-lg border px-3 py-1.5 text-sm font-medium",
                     diffMeta.color
                   )}
                 >
@@ -621,10 +621,10 @@ export function StudyQuizPracticeView() {
 
             {/* 유형 */}
             <div>
-              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <p className="mb-1.5 text-xs text-muted-foreground">
                 유형
               </p>
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {activeQuestion.type === "MULTIPLE_CHOICE"
                   ? "객관식 (Multiple Choice)"
                   : "주관식 (Short Answer)"}
@@ -635,14 +635,14 @@ export function StudyQuizPracticeView() {
             {activeQuestion.type === "SHORT_ANSWER" && (
               <div className="rounded-lg border border-border bg-background p-3.5">
                 <div className="mb-1.5 flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-amber-500">
+                  <span className="material-symbols-outlined text-[18px] text-amber-500">
                     lightbulb
                   </span>
-                  <span className="text-[11px] font-semibold text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground">
                     답변 팁
                   </span>
                 </div>
-                <p className="text-[12px] leading-relaxed text-muted-foreground">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   핵심 개념을 먼저 언급하고, 예시를 들어 설명해 보세요.
                 </p>
               </div>
@@ -650,7 +650,7 @@ export function StudyQuizPracticeView() {
 
             {/* 세션 현황 */}
             <div>
-              <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <p className="mb-2 text-xs text-muted-foreground">
                 세션 현황
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -661,8 +661,8 @@ export function StudyQuizPracticeView() {
                   if (attempt) {
                     if (q.type === "MULTIPLE_CHOICE") {
                       dotClass = attempt.correct
-                        ? "bg-teal text-white"
-                        : "bg-destructive text-white";
+                        ? "bg-teal text-primary-foreground"
+                        : "bg-destructive text-primary-foreground";
                     } else {
                       dotClass = "bg-primary text-primary-foreground";
                     }
@@ -675,7 +675,7 @@ export function StudyQuizPracticeView() {
                       title={`Q${idx + 1}`}
                       onClick={() => setActiveQuestionId(q.id)}
                       className={cn(
-                        "flex size-6 items-center justify-center rounded-full text-[10px] font-bold transition-all",
+                        "flex size-6 items-center justify-center rounded-full text-xs font-bold transition-colors",
                         dotClass,
                         isActive ? "ring-2 ring-primary ring-offset-1" : ""
                       )}
@@ -697,25 +697,27 @@ export function StudyQuizPracticeView() {
 function FeedbackTabs({ attempt }: { attempt: CsQuizAttempt }) {
   return (
     <Tabs defaultValue="evaluation">
-      <TabsList>
+      <div className="overflow-x-auto">
+      <TabsList className="max-md:h-12.5!">
         <TabsTrigger value="evaluation">
-          <span className="material-symbols-outlined mr-1 text-sm">check_circle</span>
+          <span className="material-symbols-outlined mr-1 text-[18px]">check_circle</span>
           AI 평가
         </TabsTrigger>
         <TabsTrigger value="suggested-answer">
-          <span className="material-symbols-outlined mr-1 text-sm">auto_awesome</span>
+          <span className="material-symbols-outlined mr-1 text-[18px]">auto_awesome</span>
           모범 답변
         </TabsTrigger>
         {attempt.followups.length > 0 && (
           <TabsTrigger value="followups">
-            <span className="material-symbols-outlined mr-1 text-sm">forum</span>
+            <span className="material-symbols-outlined mr-1 text-[18px]">forum</span>
             후속 질문
-            <Badge variant="secondary" className="ml-1 text-[10px]">
+            <Badge variant="secondary" className="ml-1 text-xs">
               {attempt.followups.length}
             </Badge>
           </TabsTrigger>
         )}
       </TabsList>
+      </div>
 
       {/* AI 평가 */}
       <TabsContent value="evaluation">
@@ -730,7 +732,7 @@ function FeedbackTabs({ attempt }: { attempt: CsQuizAttempt }) {
           >
             <span
               className={cn(
-                "material-symbols-outlined text-lg",
+                "material-symbols-outlined text-[18px]",
                 attempt.correct ? "text-teal" : "text-destructive"
               )}
             >
@@ -748,14 +750,14 @@ function FeedbackTabs({ attempt }: { attempt: CsQuizAttempt }) {
         )}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-border bg-background p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-teal">
+            <p className="mb-2 text-xs font-bold text-teal">
               잘한 점
             </p>
             <ul className="space-y-2 text-sm text-foreground">
               {attempt.strengths.length > 0 ? (
                 attempt.strengths.map((s, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="material-symbols-outlined text-sm text-teal">
+                    <span className="material-symbols-outlined text-[18px] text-teal">
                       done
                     </span>
                     {s}
@@ -767,14 +769,14 @@ function FeedbackTabs({ attempt }: { attempt: CsQuizAttempt }) {
             </ul>
           </div>
           <div className="rounded-xl border border-border bg-background p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-600">
+            <p className="mb-2 text-xs font-bold text-amber-700 dark:text-amber-400">
               개선할 점
             </p>
             <ul className="space-y-2 text-sm text-foreground">
               {attempt.improvements.length > 0 ? (
                 attempt.improvements.map((s, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="material-symbols-outlined text-sm text-amber-500">
+                    <span className="material-symbols-outlined text-[18px] text-amber-500">
                       info
                     </span>
                     {s}
@@ -791,7 +793,7 @@ function FeedbackTabs({ attempt }: { attempt: CsQuizAttempt }) {
       {/* 모범 답변 */}
       <TabsContent value="suggested-answer">
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">
+          <p className="mb-2 text-xs font-bold text-primary">
             모범 답변
           </p>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
@@ -804,7 +806,7 @@ function FeedbackTabs({ attempt }: { attempt: CsQuizAttempt }) {
       {attempt.followups.length > 0 && (
         <TabsContent value="followups">
           <div className="rounded-xl border border-border bg-card p-4">
-            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-3 text-xs font-bold text-muted-foreground">
               예상 후속 질문
             </p>
             <ul className="space-y-3">

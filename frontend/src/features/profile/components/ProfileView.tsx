@@ -82,23 +82,23 @@ function FilePreviewModal({
         onClick={onClose}
       />
       {/* Modal */}
-      <div className="relative z-10 flex h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+      <div className="relative z-10 flex h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
         {/* Header */}
         <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3">
           <span className="material-symbols-outlined text-[18px] text-muted-foreground">
             {file.fileType === "RESUME" ? "description" : "folder_open"}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-foreground">{file.title}</p>
+            <p className="truncate text-sm font-medium text-foreground">{file.title}</p>
             <p className="truncate text-xs text-muted-foreground">{file.originalFilename}</p>
           </div>
           {blobUrl && (
             <a
               href={blobUrl}
               download={file.originalFilename ?? "file"}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <span className="material-symbols-outlined text-sm">download</span>
+              <span className="material-symbols-outlined text-[18px]">download</span>
               다운로드
             </a>
           )}
@@ -109,7 +109,7 @@ function FilePreviewModal({
             className="size-7 shrink-0"
             aria-label="닫기"
           >
-            <span className="material-symbols-outlined text-sm">close</span>
+            <span className="material-symbols-outlined text-[18px]">close</span>
           </Button>
         </div>
 
@@ -142,9 +142,9 @@ function FilePreviewModal({
                 <a
                   href={blobUrl}
                   download={file.originalFilename ?? "file"}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                 >
-                  <span className="material-symbols-outlined text-sm">download</span>
+                  <span className="material-symbols-outlined text-[18px]">download</span>
                   파일 다운로드
                 </a>
               )}
@@ -175,22 +175,22 @@ function FileCard({
       className={cn(
         "group flex items-center gap-3 overflow-hidden rounded-xl border border-border bg-background px-4 py-3 transition-colors hover:bg-accent/30",
         "border-l-[3px]",
-        isResume ? "border-l-primary" : "border-l-violet-500"
+        isResume ? "border-l-primary" : "border-l-primary"
       )}
     >
       <div
         className={cn(
           "flex size-8 shrink-0 items-center justify-center rounded-lg",
-          isResume ? "bg-primary/10 text-primary" : "bg-violet-500/10 text-violet-600"
+          isResume ? "bg-primary/10 text-primary" : "bg-primary/10 text-primary"
         )}
       >
-        <span className="material-symbols-outlined text-[16px]">
+        <span className="material-symbols-outlined text-[18px]">
           {isResume ? "description" : "folder_open"}
         </span>
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-foreground">{file.title}</p>
+        <p className="truncate text-sm font-medium text-foreground">{file.title}</p>
         <p className="truncate text-xs text-muted-foreground">
           {file.originalFilename} · {formatBytes(file.sizeBytes)}
         </p>
@@ -200,25 +200,25 @@ function FileCard({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 max-md:opacity-100 pointer-coarse:opacity-100">
         <Button
           variant="ghost"
           size="icon"
           onClick={onPreview}
-          className="size-7 text-muted-foreground hover:text-foreground"
+          className="size-7 max-md:size-11 text-muted-foreground hover:text-foreground"
           aria-label="미리보기"
         >
-          <span className="material-symbols-outlined text-sm">visibility</span>
+          <span className="material-symbols-outlined text-[18px]">visibility</span>
         </Button>
         <Button
           variant="ghost"
           size="icon"
           onClick={onDelete}
           disabled={isDeleting}
-          className="size-7 text-muted-foreground hover:text-destructive"
+          className="size-7 max-md:size-11 text-muted-foreground hover:text-destructive"
           aria-label="삭제"
         >
-          <span className="material-symbols-outlined text-sm">delete</span>
+          <span className="material-symbols-outlined text-[18px]">delete</span>
         </Button>
       </div>
     </div>
@@ -303,7 +303,7 @@ export function ProfileView() {
       <div className="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-4">
         <Avatar className="size-12 shrink-0 border-2 border-background shadow-sm">
           <AvatarImage src={user?.photoUrl ?? undefined} alt={displayName} />
-          <AvatarFallback className="bg-primary text-lg font-bold text-primary-foreground">
+          <AvatarFallback className="bg-primary text-xl font-bold text-primary-foreground">
             {initial}
           </AvatarFallback>
         </Avatar>
@@ -326,20 +326,20 @@ export function ProfileView() {
               <div className="ml-auto flex gap-1">
                 {([
                   { type: "RESUME" as const, label: "이력서", count: resumeFiles.length, activeClass: "bg-primary/10 text-primary" },
-                  { type: "PORTFOLIO" as const, label: "포트폴리오", count: portfolioFiles.length, activeClass: "bg-violet-500/10 text-violet-600" },
+                  { type: "PORTFOLIO" as const, label: "포트폴리오", count: portfolioFiles.length, activeClass: "bg-primary/10 text-primary" },
                 ] as const).map((tab) => (
                   <button
                     key={tab.type}
                     onClick={() => setFileTab(tab.type)}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                       fileTab === tab.type
                         ? tab.activeClass
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
                     {tab.label}
-                    <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                    <span className="rounded-full bg-muted px-1.5 py-0.5 tabular-nums text-xs font-bold">
                       {tab.count}
                     </span>
                   </button>
@@ -349,7 +349,7 @@ export function ProfileView() {
 
             {isLoading ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
                 불러오는 중...
               </div>
             ) : displayFiles.length === 0 ? (
@@ -379,18 +379,18 @@ export function ProfileView() {
               {/* Type toggle + Title input row */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-muted-foreground">파일 유형</span>
+                  <span className="text-xs font-medium text-muted-foreground">파일 유형</span>
                   <div className="flex gap-1">
                     {(["RESUME", "PORTFOLIO"] as const).map((t) => (
                       <button
                         key={t}
                         onClick={() => setUploadType(t)}
                         className={cn(
-                          "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                          "rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                           uploadType === t
                             ? t === "RESUME"
                               ? "bg-primary/10 text-primary"
-                              : "bg-violet-500/10 text-violet-600"
+                              : "bg-primary/10 text-primary"
                             : "text-muted-foreground hover:bg-muted hover:text-foreground"
                         )}
                       >
@@ -401,7 +401,7 @@ export function ProfileView() {
                 </div>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-muted-foreground">제목 (선택)</span>
+                  <span className="text-xs font-medium text-muted-foreground">제목 (선택)</span>
                   <Input
                     placeholder="2026 상반기 이력서"
                     value={uploadTitle}
@@ -421,7 +421,7 @@ export function ProfileView() {
               />
               <div
                 className={cn(
-                  "cursor-pointer rounded-xl border-2 border-dashed px-4 py-3 transition-all",
+                  "cursor-pointer rounded-xl border-2 border-dashed px-4 py-3 transition-colors",
                   isDragOver
                     ? "border-primary/60 bg-primary/5"
                     : "border-border bg-muted/30 hover:border-primary/40 hover:bg-primary/5"
@@ -445,16 +445,16 @@ export function ProfileView() {
                   </span>
                   <div className="min-w-0 flex-1">
                     {selectedFile ? (
-                      <span className="inline-block rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-foreground">
+                      <span className="inline-block rounded-full bg-muted px-2.5 py-0.5 tabular-nums text-xs font-medium text-foreground">
                         {selectedFile.name} ({formatBytes(selectedFile.size)})
                       </span>
                     ) : (
                       <>
                         <p className="text-sm text-muted-foreground">
                           PDF 또는 TXT 파일을 끌어오거나{" "}
-                          <span className="font-semibold text-primary underline">파일 선택</span>
+                          <span className="font-medium text-primary underline">파일 선택</span>
                         </p>
-                        <p className="text-xs text-muted-foreground/60">최대 5MB</p>
+                        <p className="text-xs text-muted-foreground">최대 10MB</p>
                       </>
                     )}
                   </div>
@@ -468,19 +468,19 @@ export function ProfileView() {
               >
                 {uploadMutation.isPending ? (
                   <>
-                    <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                    <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
                     업로드 중...
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-sm">upload</span>
+                    <span className="material-symbols-outlined text-[18px]">upload</span>
                     업로드
                   </>
                 )}
               </Button>
 
               {uploadMutation.error && (
-                <p className="text-sm font-semibold text-destructive">
+                <p className="text-sm font-medium text-destructive">
                   업로드 오류:{" "}
                   {uploadMutation.error instanceof Error
                     ? uploadMutation.error.message
@@ -509,12 +509,12 @@ export function ProfileView() {
             >
               {isSavingRoles ? (
                 <>
-                  <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                  <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
                   저장 중...
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-sm">save</span>
+                  <span className="material-symbols-outlined text-[18px]">save</span>
                   관심 직무 저장
                 </>
               )}
@@ -527,7 +527,7 @@ export function ProfileView() {
           <section className="rounded-xl border border-primary/20 bg-primary/5 p-4">
             <div className="flex items-start gap-3">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <span className="material-symbols-outlined text-[20px]">mark_email_unread</span>
+                <span className="material-symbols-outlined text-[18px]">mark_email_unread</span>
               </div>
               <div>
                 <p className="text-sm font-bold text-foreground">매일 아침 면접 질문 받기</p>
@@ -542,10 +542,10 @@ export function ProfileView() {
 
           {/* Danger Zone */}
           <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-destructive/70">
-              Danger Zone
+            <p className="mb-2 text-xs font-medium text-destructive">
+              계정 삭제
             </p>
-            <p className="mb-3 text-sm text-destructive/80">
+            <p className="mb-3 text-sm text-foreground">
               계정을 삭제하면 모든 데이터가 영구 삭제됩니다.
             </p>
             <Button

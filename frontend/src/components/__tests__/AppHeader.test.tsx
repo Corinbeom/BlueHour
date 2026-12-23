@@ -19,6 +19,7 @@ describe("AppHeader", () => {
     fireEvent.click(trigger);
 
     expect(await screen.findByRole("menuitem", { name: "프로필 관리" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "AI 비서" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("menuitem", { name: "로그아웃" }));
     expect(mocks.logout).toHaveBeenCalledOnce();
   });

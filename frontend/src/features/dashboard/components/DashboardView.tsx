@@ -3,19 +3,12 @@
 import Link from "next/link";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useRecruitmentEntries } from "@/features/application-tracker/hooks/useRecruitmentEntries";
+import { stepColor, stepLabel } from "@/features/application-tracker/recruitmentStep";
 import { useCsQuizSessions } from "@/features/study-quiz/hooks/useCsQuizSessions";
 import { useResumeSessions } from "@/features/resume-analyzer/hooks/useResumeSessions";
 import type { ResumeSession } from "@/features/resume-analyzer/api/types";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const PALETTE = {
-  primary: "var(--color-primary)",
-  green: "var(--color-teal)",
-  amber: "var(--color-chart-3)",
-  violet: "var(--color-chart-4)",
-  red: "var(--color-destructive)",
-};
 
 function formatRelativeDate(isoString: string | null): string {
   if (!isoString) return "";
@@ -31,36 +24,11 @@ function formatRelativeDate(isoString: string | null): string {
   return date.toLocaleDateString("ko-KR");
 }
 
-function stepLabel(step: string) {
-  switch (step) {
-    case "READY": return "준비";
-    case "APPLIED": return "지원";
-    case "DOC_PASSED": return "서류 통과";
-    case "TEST_PHASE": return "코딩테스트";
-    case "INTERVIEWING": return "면접 진행";
-    case "OFFERED": return "최종 합격";
-    case "REJECTED": return "불합격";
-    default: return step;
-  }
-}
-
-function stepColor(step: string) {
-  switch (step) {
-    case "INTERVIEWING": return PALETTE.amber;
-    case "OFFERED": return PALETTE.green;
-    case "APPLIED":
-    case "DOC_PASSED": return PALETTE.primary;
-    case "TEST_PHASE": return PALETTE.violet;
-    case "REJECTED": return PALETTE.red;
-    default: return PALETTE.violet;
-  }
-}
-
 function SummaryMetric({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="rounded-xl border border-border bg-card px-5 py-4">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground">{value}</p>
+      <p className="mt-2 text-2xl font-medium text-foreground">{value}</p>
     </div>
   );
 }
@@ -77,7 +45,7 @@ function ResumeSessionRow({ session }: { session: ResumeSession }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground">{session.title}</p>
+          <p className="truncate text-sm font-medium text-foreground">{session.title}</p>
           <p className="mt-1 truncate text-xs text-muted-foreground">
             {session.positionType ?? "포지션 미지정"} · {formatRelativeDate(session.lastAttemptAt ?? session.completedAt ?? session.createdAt)}
           </p>
@@ -139,7 +107,7 @@ export function DashboardView() {
     <>
       {failedQueries.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/5 px-4 py-3" role="alert">
-          <span className="material-symbols-outlined text-xl text-destructive" aria-hidden="true">warning</span>
+          <span className="material-symbols-outlined text-[18px] text-destructive" aria-hidden="true">warning</span>
           <p className="text-sm text-destructive">일부 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
           <Button
             variant="outline"
@@ -153,7 +121,7 @@ export function DashboardView() {
       )}
 
       <header>
-        <h1 className="text-xl font-bold tracking-[-0.02em] text-foreground">{displayName}님, 안녕하세요</h1>
+        <h1 className="text-xl font-bold text-foreground">{displayName}님, 안녕하세요</h1>
         <p className="mt-1 text-sm text-muted-foreground">{today}</p>
       </header>
 
@@ -167,8 +135,8 @@ export function DashboardView() {
       >
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-muted-foreground">오늘의 다음 행동</p>
-            <h2 id="next-action-title" className="mt-2 text-lg font-bold tracking-[-0.02em] text-foreground">
+            <p className="text-xs font-medium text-muted-foreground">오늘의 다음 행동</p>
+            <h2 id="next-action-title" className="mt-2 text-xl font-bold text-foreground">
               {incompleteResume
                 ? incompleteResume.title
                 : isNewUser
@@ -185,7 +153,7 @@ export function DashboardView() {
             href={focusHref}
             className={cn(buttonVariants({ size: "lg" }), "min-h-11 w-full shrink-0 gap-1.5 sm:w-auto")}
           >
-            <span className="material-symbols-outlined text-lg" aria-hidden="true">play_circle</span>
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
             {incompleteResume ? "이어서 연습하기" : "면접 준비 시작하기"}
           </Link>
         </div>
@@ -203,7 +171,7 @@ export function DashboardView() {
           <section className="grid grid-cols-1 gap-4 lg:grid-cols-2" aria-label="최근 활동">
             <div className="overflow-hidden rounded-xl border border-border bg-card">
               <div className="flex min-h-14 items-center justify-between border-b border-border px-5">
-                <h2 className="text-sm font-semibold text-foreground">최근 지원</h2>
+                <h2 className="text-sm font-medium text-foreground">최근 지원</h2>
                 <Link href="/application-tracker" className="inline-flex min-h-11 items-center text-xs font-medium text-primary hover:underline">
                   전체 보기
                 </Link>
@@ -221,11 +189,11 @@ export function DashboardView() {
                         {entry.companyName.charAt(0)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-foreground">{entry.companyName}</p>
+                        <p className="truncate text-sm font-medium text-foreground">{entry.companyName}</p>
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">{entry.position ?? "포지션 미지정"}</p>
                       </div>
                       <span
-                        className="shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold"
+                        className="shrink-0 rounded-full px-2 py-1 text-xs font-medium"
                         style={{ color, background: `color-mix(in oklab, ${color} 13%, transparent)` }}
                       >
                         {stepLabel(entry.step)}
@@ -242,7 +210,7 @@ export function DashboardView() {
 
             <div className="overflow-hidden rounded-xl border border-border bg-card">
               <div className="flex min-h-14 items-center justify-between border-b border-border px-5">
-                <h2 className="text-sm font-semibold text-foreground">최근 면접 연습</h2>
+                <h2 className="text-sm font-medium text-foreground">최근 면접 연습</h2>
                 <Link href="/resume-analyzer" className="inline-flex min-h-11 items-center text-xs font-medium text-primary hover:underline">
                   전체 보기
                 </Link>

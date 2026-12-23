@@ -25,7 +25,7 @@ export function InterviewMailScheduleCard() {
     return (
       <div className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+          <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
           불러오는 중...
         </div>
       </div>
@@ -107,11 +107,11 @@ function ScheduleForm({
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600">
           <span className="material-symbols-outlined text-[18px]">schedule_send</span>
         </div>
-        <h3 className="text-[15px] font-bold text-foreground">면접 질문 자동 메일</h3>
+        <h3 className="text-base font-bold text-foreground">면접 질문 자동 메일</h3>
         {schedule && (
           <span
             className={cn(
-              "ml-auto rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold",
+              "ml-auto rounded-full px-2.5 py-0.5 tabular-nums text-xs font-medium",
               schedule.enabled
                 ? "bg-primary/10 text-primary"
                 : "bg-muted text-muted-foreground"
@@ -126,7 +126,7 @@ function ScheduleForm({
         {/* 3-col selects */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               이력서
             </span>
             <select
@@ -144,7 +144,7 @@ function ScheduleForm({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               직무 유형
             </span>
             <select
@@ -159,7 +159,7 @@ function ScheduleForm({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               발송 시간 (KST)
             </span>
             <select
@@ -176,7 +176,7 @@ function ScheduleForm({
 
         {/* Tech stack */}
         <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground">
             기술 스택 (선택, 쉼표 구분)
           </span>
           <Input
@@ -202,12 +202,12 @@ function ScheduleForm({
           <Button className="gap-2" disabled={upsertMutation.isPending} onClick={onSave}>
             {upsertMutation.isPending ? (
               <>
-                <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
                 저장 중...
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-sm">save</span>
+                <span className="material-symbols-outlined text-[18px]">save</span>
                 저장
               </>
             )}
@@ -221,12 +221,12 @@ function ScheduleForm({
           >
             {testMutation.isPending ? (
               <>
-                <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+                <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
                 발송 중...
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-sm">send</span>
+                <span className="material-symbols-outlined text-[18px]">send</span>
                 테스트 메일 발송
               </>
             )}
@@ -239,7 +239,7 @@ function ScheduleForm({
               disabled={deleteMutation.isPending}
               onClick={onDelete}
             >
-              <span className="material-symbols-outlined text-sm">delete</span>
+              <span className="material-symbols-outlined text-[18px]">delete</span>
               삭제
             </Button>
           )}

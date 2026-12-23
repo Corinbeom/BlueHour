@@ -47,7 +47,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
           <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
             <span className="material-symbols-outlined text-[18px]">quiz</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight text-foreground">
+          <p className="text-2xl font-bold text-foreground">
             {stats.totalQuestions}
           </p>
           <p className="text-sm text-muted-foreground">총 문항</p>
@@ -57,7 +57,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
           <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <span className="material-symbols-outlined text-[18px]">task_alt</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight text-foreground">
+          <p className="text-2xl font-bold text-foreground">
             {stats.attemptedQuestions}
           </p>
           <p className="text-sm text-muted-foreground">완료 문항</p>
@@ -65,12 +65,12 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
 
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
           <div
-            className="flex size-8 items-center justify-center rounded-lg text-white"
+            className="flex size-8 items-center justify-center rounded-lg text-primary-foreground"
             style={{ background: rateColor }}
           >
             <span className="material-symbols-outlined text-[18px]">percent</span>
           </div>
-          <p className="text-2xl font-bold tracking-tight" style={{ color: rateColor }}>
+          <p className="text-2xl font-bold" style={{ color: rateColor }}>
             {practiceRatePct}%
           </p>
           <p className="text-sm text-muted-foreground">연습률</p>
@@ -80,14 +80,14 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
       {/* ── Practice Rate Bar ── */}
       <div className="rounded-xl border border-border bg-card px-5 py-4">
         <div className="mb-2 flex items-center justify-between">
-          <p className="text-sm font-semibold text-muted-foreground">전체 연습 현황</p>
+          <p className="text-sm font-medium text-muted-foreground">전체 연습 현황</p>
           <span className="text-sm font-bold text-foreground">
             {stats.attemptedQuestions} / {stats.totalQuestions} 문항
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full transition-all duration-700"
+            className="h-full rounded-full transition-[width] duration-700"
             style={{ width: `${Math.max(practiceRatePct, 1)}%`, background: C.primary }}
           />
         </div>
@@ -107,7 +107,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
               </span>
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold" style={{ color: C.green }}>
+              <p className="text-xs font-medium" style={{ color: C.green }}>
                 가장 강한 영역
               </p>
               {insights.strongest && insights.strongest.avgStrengths > 0 ? (
@@ -136,7 +136,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
               </span>
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold" style={{ color: C.amber }}>
+              <p className="text-xs font-medium" style={{ color: C.amber }}>
                 집중 개선 영역
               </p>
               {insights.weakest && insights.weakest.avgImprovements > 0 ? (
@@ -160,7 +160,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
               <span className="material-symbols-outlined text-[18px]">pending</span>
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-muted-foreground">연습 권장</p>
+              <p className="text-xs font-medium text-muted-foreground">연습 권장</p>
               {insights.unpracticed.length > 0 ? (
                 <>
                   <p className="mt-0.5 text-sm font-bold text-foreground">
@@ -174,7 +174,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
                   </p>
                 </>
               ) : (
-                <p className="mt-0.5 text-sm font-bold text-foreground">모두 연습 완료!</p>
+                <p className="mt-0.5 text-sm font-bold text-foreground">모두 연습 완료</p>
               )}
             </div>
           </div>
@@ -185,7 +185,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
       {stats.badgeStats.length > 0 && (
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-semibold text-foreground">유형별 상세 분석</p>
+            <p className="text-sm font-medium text-foreground">유형별 상세 분석</p>
             <span className="text-xs text-muted-foreground">클릭하여 상세 보기</span>
           </div>
 
@@ -198,13 +198,13 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
                   setSelectedBadge((prev) => (prev === b.badge ? null : b.badge))
                 }
                 className={cn(
-                  "rounded-xl border border-border bg-card px-4 py-3 text-left transition-all hover:bg-accent/30",
+                  "rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-accent/30",
                   selectedBadge === b.badge &&
                     "bg-accent/20 ring-2 ring-accent/60"
                 )}
               >
                 <div className="mb-2 flex items-center justify-between gap-1">
-                  <span className="truncate text-sm font-semibold text-foreground">
+                  <span className="truncate text-sm font-medium text-foreground">
                     {b.badge}
                   </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
@@ -213,7 +213,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
                 </div>
                 <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full transition-all duration-500"
+                    className="h-full rounded-full transition-[width] duration-500"
                     style={{
                       width: `${Math.max(b.practiceRate * 100, b.attemptedQuestions > 0 ? 3 : 0)}%`,
                       background: C.primary,
@@ -250,7 +250,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
       {/* ── Charts (하단) ── */}
       <div className="rounded-xl border border-border bg-card p-5">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm font-semibold text-muted-foreground">배지별 비교</p>
+          <p className="text-sm font-medium text-muted-foreground">배지별 비교</p>
           <span className="text-sm text-muted-foreground">강점 vs 개선점</span>
         </div>
         <InterviewStatsChart badgeStats={stats.badgeStats} />
@@ -259,7 +259,7 @@ export function InterviewReportSection({ stats }: { stats: ResumeInterviewStats 
       {stats.weeklyTrends && stats.weeklyTrends.length > 1 && (
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="mb-4 flex items-center justify-between">
-            <p className="text-sm font-semibold text-muted-foreground">주간 변화 추이</p>
+            <p className="text-sm font-medium text-muted-foreground">주간 변화 추이</p>
             <span className="text-sm text-muted-foreground">
               최근 {stats.weeklyTrends.length}주
             </span>
@@ -301,7 +301,7 @@ function SelectedBadgePanel({
           className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           aria-label="닫기"
         >
-          <span className="material-symbols-outlined text-sm">close</span>
+          <span className="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
       <BadgeDetail
@@ -404,7 +404,7 @@ function FreqColumn({
 }) {
   return (
     <div>
-      <p className="mb-2.5 text-sm font-semibold" style={{ color }}>
+      <p className="mb-2.5 text-sm font-medium" style={{ color }}>
         {label}
       </p>
       <div className="flex flex-col gap-2.5">
@@ -414,7 +414,7 @@ function FreqColumn({
               <span className="truncate text-sm text-foreground" title={item.text}>
                 {item.text}
               </span>
-              <span className="shrink-0 font-mono text-xs text-muted-foreground">
+              <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
                 {item.frequency}회
               </span>
             </div>
@@ -424,7 +424,7 @@ function FreqColumn({
                 style={{ background: `color-mix(in oklab, ${color} 18%, transparent)` }}
               >
                 <div
-                  className="h-full rounded-full transition-all duration-500"
+                  className="h-full rounded-full transition-[width] duration-500"
                   style={{
                     width: `${Math.round((item.frequency / Math.max(maxFreq, 1)) * 100)}%`,
                     background: `color-mix(in oklab, ${color} 55%, transparent)`,

@@ -65,8 +65,8 @@ export function TargetRoleSelector({ value, onChange, disabled = false }: Props)
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-foreground">관심 직무</p>
-        <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-muted-foreground">
+        <p className="text-sm font-medium text-foreground">관심 직무</p>
+        <span className="rounded-full bg-muted px-2 py-0.5 tabular-nums text-xs font-medium text-muted-foreground">
           {normalized.length}/{MAX_ROLES}
         </span>
       </div>
@@ -74,7 +74,7 @@ export function TargetRoleSelector({ value, onChange, disabled = false }: Props)
       <div className="flex flex-col gap-4">
         {ROLE_GROUPS.map((group) => (
           <div key={group.category} className="flex flex-col gap-2">
-            <p className="text-xs font-semibold text-muted-foreground">{group.category}</p>
+            <p className="text-xs font-medium text-muted-foreground">{group.category}</p>
             <div className="flex flex-wrap gap-2">
               {group.roles.map((role) => {
                 const selected = normalized.includes(role);
@@ -86,7 +86,7 @@ export function TargetRoleSelector({ value, onChange, disabled = false }: Props)
                     disabled={unavailable}
                     onClick={() => toggleRole(role)}
                     className={cn(
-                      "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                      "rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                       selected
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground",
@@ -121,7 +121,7 @@ export function TargetRoleSelector({ value, onChange, disabled = false }: Props)
           type="button"
           disabled={disabled || isFull || !normalizeRole(customRole)}
           onClick={addCustomRole}
-          className="shrink-0 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+          className="shrink-0 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
         >
           추가
         </button>

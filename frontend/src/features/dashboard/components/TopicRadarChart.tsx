@@ -77,7 +77,7 @@ function RadarTooltip({
 
   return (
     <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-md">
-      <p className="mb-1 font-semibold text-foreground">{d.topic}</p>
+      <p className="mb-1 font-medium text-foreground">{d.topic}</p>
       <p className="text-muted-foreground">
         정답률 <span className="font-bold text-primary">{d.accuracy}%</span>
       </p>
