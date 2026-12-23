@@ -69,3 +69,8 @@ export const TECH_PRESETS: Record<string, string[]> = {
   DATA_ENGINEER: ["Python", "Spark", "Airflow", "SQL", "Kafka", "Hadoop", "AWS"],
   ML_ENGINEER: ["Python", "PyTorch", "TensorFlow", "MLflow", "Kubeflow", "Docker"],
 };
+
+export function positionLabel(type: string | null): string {
+  if (!type) return "포지션 미지정";
+  return ALL_POSITIONS.find((p) => p.id === type)?.label ?? type;
+}

@@ -128,7 +128,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppHeader detailOpen={detailOpen} onToggleDetail={focusedPage ? undefined : toggleDetail} />
         <main className="flex-1 overflow-y-auto custom-scrollbar pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-          <div className="mx-auto max-w-5xl space-y-6 p-6">{children}</div>
+          <div className="mx-auto max-w-5xl space-y-6 p-6 has-data-wide:max-w-7xl">{children}</div>
         </main>
         <AppBottomNav />
       </div>

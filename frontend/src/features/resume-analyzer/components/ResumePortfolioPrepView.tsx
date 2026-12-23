@@ -26,6 +26,7 @@ import {
 import { useResumeSession, useSessionReport } from "../hooks/useResumeSession";
 import { AnalysisProgressOverlay } from "./AnalysisProgressOverlay";
 import { QuestionSkeleton } from "./QuestionSkeleton";
+import { SunMark, SunriseProgress } from "@/components/Sunrise";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -103,7 +104,8 @@ export function ResumePortfolioPrepView() {
     setAnswersByQuestion(initialAnswers);
     setFeedbackByQuestion(initialFeedback);
     if (!activeQuestionId && questions[0]) {
-      setActiveQuestionId(questions[0].id);
+      const firstUnanswered = questions.find((q) => !initialFeedback[q.id]);
+      setActiveQuestionId((firstUnanswered ?? questions[0]).id);
     }
     restoredSessionIdRef.current = sessionId;
   }, [sessionId, questions, activeQuestionId]);
@@ -188,7 +190,9 @@ export function ResumePortfolioPrepView() {
     if (!questions.length) return;
     const idx = questions.findIndex((q) => q.id === activeQuestionId);
     if (idx === -1 || idx >= questions.length - 1) {
-      toast.info("마지막 질문입니다. 답변을 마치면 세션을 완료해 주세요.");
+      const firstUnanswered = questions.find((q) => !feedbackByQuestion[q.id]);
+      if (firstUnanswered) setActiveQuestionId(firstUnanswered.id);
+      else void onCompleteSession();
       return;
     }
     setActiveQuestionId(questions[idx + 1].id);
@@ -603,7 +607,7 @@ export function ResumePortfolioPrepView() {
   const hasFeedback = !!activeFeedback && !createFeedback.isPending;
 
   return (
-    <div className="-mx-6 -mt-6 -mb-6">
+    <div data-wide className="-mx-6 -mt-6 -mb-6">
       <div className="grid h-[calc(100vh-3rem-4rem-env(safe-area-inset-bottom))] md:h-auto md:min-h-[calc(100vh-3rem)] grid-cols-1 md:grid-cols-[220px_1fr] xl:grid-cols-[220px_1fr_240px]">
 
         {/* ── LEFT nav (260px) ─────────────────────────────────── */}
@@ -618,12 +622,7 @@ export function ResumePortfolioPrepView() {
                 {ALL_POSITIONS.find((p) => p.id === session.positionType)?.label ?? session.positionType}
               </p>
             )}
-            <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-border">
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-300"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+            <SunriseProgress value={attemptedCount} max={totalCount} label="답변한 질문" className="mt-1.5" />
             <div className="mt-1.5 flex justify-between">
               <span className="text-xs text-muted-foreground">
                 진행률 {Math.round(progressPercent)}%
@@ -752,7 +751,7 @@ export function ResumePortfolioPrepView() {
                     출제 확률 {activeQuestion.likelihood}%
                   </span>
                 </div>
-                <p className="text-base font-medium leading-relaxed text-foreground">
+                <p className="text-base font-bold leading-relaxed md:text-xl md:leading-relaxed text-foreground">
                   {activeQuestion.question ?? "(질문 내용이 비어있습니다)"}
                 </p>
               </div>
@@ -800,7 +799,7 @@ export function ResumePortfolioPrepView() {
                     ) : (
                       <Textarea
                         className={cn(
-                          "min-h-[200px] resize-y p-4 text-sm leading-relaxed transition-colors",
+                          "min-h-[200px] md:min-h-72 resize-y p-4 text-sm leading-relaxed transition-colors",
                           hasFeedback
                             ? "border-border bg-muted/30"
                             : "border-primary/25 bg-background focus-visible:ring-primary/20"
@@ -890,11 +889,13 @@ export function ResumePortfolioPrepView() {
                           )}
                         </Button>
                       ) : (
-                        <Button size="sm" className="gap-2 px-6 max-md:h-11" onClick={goToNextQuestion}>
+                        <Button size="sm" className="gap-2 px-6 max-md:h-11" disabled={completeSession.isPending} onClick={goToNextQuestion}>
                           {currentIdx < questions.length - 1 ? (
                             <>다음 질문 →</>
+                          ) : allAnswered ? (
+                            <>세션 완료</>
                           ) : (
-                            <>세션 완료 ✓</>
+                            <>남은 질문 풀기</>
                           )}
                         </Button>
                       )}
@@ -943,53 +944,6 @@ export function ResumePortfolioPrepView() {
                     </div>
                   </div>
                 )}
-
-                {/* 답변 팁 */}
-                <div className="rounded-lg border border-border bg-background p-3.5">
-                  <p className="mb-2 text-xs font-bold text-muted-foreground">답변 팁</p>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    STAR 기법 (Situation → Task → Action → Result)으로 구조화하면 논리적인 답변이 됩니다.
-                  </p>
-                </div>
-
-                {/* 세션 현황 */}
-                <div>
-                  <p className="mb-2 text-xs text-muted-foreground">
-                    세션 현황
-                  </p>
-                  <div className="flex flex-col gap-1.5">
-                    {questions.map((q, i) => {
-                      const done = !!feedbackByQuestion[q.id];
-                      const active = q.id === activeQuestionId;
-                      return (
-                        <div key={q.id} className="flex items-center gap-2">
-                          <div
-                            className={cn(
-                              "size-3 shrink-0 rounded-full",
-                              done
-                                ? "bg-teal"
-                                : active
-                                  ? "bg-primary"
-                                  : "bg-border"
-                            )}
-                          />
-                          <span
-                            className={cn(
-                              "truncate text-xs",
-                              done
-                                ? "text-teal"
-                                : active
-                                  ? "font-medium text-foreground"
-                                  : "text-muted-foreground"
-                            )}
-                          >
-                            Q{i + 1}. {q.badge}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
               </>
             ) : (
               <p className="text-sm text-muted-foreground">
@@ -1224,12 +1178,7 @@ function SessionCompletedView({
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <Card>
         <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-          <div className="flex size-16 items-center justify-center rounded-full bg-teal/15">
-            <span className="material-symbols-outlined text-4xl text-teal"
-              style={{ fontVariationSettings: '"FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24' }}>
-              task_alt
-            </span>
-          </div>
+          <SunMark level={1} className="size-16" />
           <div>
             <h2 className="text-xl font-bold text-foreground">면접 세션을 완료했습니다</h2>
             <p className="mt-1 text-sm text-muted-foreground">

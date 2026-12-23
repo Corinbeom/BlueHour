@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SunMark } from "@/components/Sunrise";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCoachAnalysis, useCoachSummary, useRefreshCoachAnalysis } from "../hooks/useCoach";
@@ -92,8 +93,9 @@ function ThreeDayPlan({ plan }: { plan: CoachAnalysis["plan"] }) {
       <h2 className="text-base font-medium text-foreground">이어서 할 일 · 3일 계획</h2>
       <ol className="mt-4 divide-y divide-border">
         {plan.map((item, index) => (
-          <li key={`${item.d}-${index}`} className="flex gap-4 py-3 text-sm">
-            <span className="w-10 shrink-0 font-medium text-primary">D{item.d}</span>
+          <li key={`${item.d}-${index}`} className="flex items-center gap-3 py-3 text-sm">
+            <SunMark level={(index + 1) / plan.length} delay={0.2 + index * 0.25} className="size-6" />
+            <span className="w-12 shrink-0 font-medium text-foreground">{item.d}일차</span>
             <span className="text-foreground">{item.do}</span>
           </li>
         ))}

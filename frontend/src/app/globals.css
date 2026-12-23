@@ -7,7 +7,7 @@
 :root {
   /* Bluehour UI redesign tokens */
 
-  --gold: oklch(0.82 0.16 88);
+  --gold: oklch(0.77 0.13 80);
   --teal: oklch(0.52 0.10 175);
 
   --primary: oklch(0.51 0.205 262);
@@ -250,7 +250,23 @@
   animation: word-reveal 0.35s ease forwards;
 }
 
+/* 해돋이: 끝 상태가 기본 스타일이라 애니메이션을 꺼도 완성된 장면이 보인다 */
+@keyframes dawn-fade { from { opacity: 0; } }
+@keyframes dawn-sun { from { transform: translateY(70px); } }
+@keyframes sun-lift { from { transform: translateY(12px); } }
+@keyframes sun-fill { from { width: 0; } }
+@keyframes sun-travel { from { left: 0; } }
+.dawn-sky { animation: dawn-fade 4s ease-out 0.4s backwards; }
+.dawn-sun { animation: dawn-sun 4.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.8s backwards; }
+.dawn-window { animation: dawn-fade 0.35s ease-out backwards; }
+.sun-lift { animation: sun-lift 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s backwards; }
+.sun-fill { animation: sun-fill 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s backwards; }
+.sun-travel { animation: sun-travel 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s backwards; }
+
 @media (prefers-reduced-motion: reduce) {
+  .dawn-sky, .dawn-sun, .dawn-window, .sun-lift, .sun-fill, .sun-travel {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
