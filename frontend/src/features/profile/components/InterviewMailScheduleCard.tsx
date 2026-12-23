@@ -134,7 +134,7 @@ function ScheduleForm({
               <option value="">선택해주세요</option>
               {extractedFiles.map((f) => (
                 <option key={f.id} value={f.id}>
-                  {f.title} ({f.originalFilename})
+                  {f.originalFilename === f.title ? f.title : `${f.title} (${f.originalFilename})`}
                 </option>
               ))}
             </select>
