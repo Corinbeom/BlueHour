@@ -25,7 +25,7 @@ describe("AppBottomNav", () => {
     expect(screen.getByRole("link", { name: /면접 준비/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /지원 현황/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /AI 비서/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /CS 문제풀이/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /CS 퀴즈/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /프로필/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link")).toHaveLength(4);
   });

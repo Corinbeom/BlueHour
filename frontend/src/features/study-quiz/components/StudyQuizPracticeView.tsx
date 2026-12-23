@@ -16,7 +16,7 @@ import type {
   CsQuizSession,
   CsQuizTopic,
 } from "../api/types";
-import { TOPICS, DIFFICULTIES, TOPIC_LABEL, DIFFICULTY_META } from "../constants";
+import { TOPICS, DIFFICULTIES, TOPIC_LABEL, DIFFICULTY_META, quizTitle } from "../constants";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -26,11 +26,14 @@ export function StudyQuizPracticeView() {
   const { user } = useAuth();
   const searchParams = useSearchParams();
   const initialSessionId = searchParams.get("sessionId");
+  const initialTopic = TOPICS.find((t) => t.id === searchParams.get("topic"))?.id;
   const createSession = useCreateCsQuizSession();
   const submitAttempt = useSubmitCsQuizAttempt();
 
   const [difficulty, setDifficulty] = useState<CsQuizDifficulty>("MID");
-  const [selectedTopics, setSelectedTopics] = useState<CsQuizTopic[]>(["OS", "DB"]);
+  const [selectedTopics, setSelectedTopics] = useState<CsQuizTopic[]>(
+    initialTopic ? [initialTopic] : ["OS", "DB"]
+  );
   const [questionCount, setQuestionCount] = useState<number>(5);
 
   const [session, setSession] = useState<CsQuizSession | null>(null);
@@ -68,7 +71,7 @@ export function StudyQuizPracticeView() {
       difficulty,
       topics: selectedTopics,
       questionCount,
-      title: `CS Quiz (${difficulty})`,
+      title: quizTitle(selectedTopics),
     });
     setSession(created);
     setActiveQuestionId(created.questions[0]?.id ?? null);
@@ -136,7 +139,7 @@ export function StudyQuizPracticeView() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">CS 퀴즈</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            객관식 60% + 주관식 40%로 CS 지식을 점검하고 AI 피드백을 받아보세요.
+            객관식과 주관식으로 기본기를 점검하고 AI 피드백을 받아요
           </p>
         </div>
 
@@ -258,7 +261,7 @@ export function StudyQuizPracticeView() {
             ) : (
               <>
                 <span className="material-symbols-outlined text-[18px]">school</span>
-                세션 생성하기
+                퀴즈 만들기
               </>
             )}
           </button>

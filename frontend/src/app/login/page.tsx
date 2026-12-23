@@ -71,8 +71,7 @@ export default function LoginPage() {
           <div className="mt-8 space-y-3">
             <Button
               type="button"
-              variant="outline"
-              className="h-12 w-full gap-3 border-white/15 bg-white text-sm font-medium text-gray-800 hover:bg-white/90 disabled:bg-white/75"
+              className="h-12 w-full gap-3 bg-white text-sm font-medium text-gray-800 hover:bg-white/90 disabled:opacity-70"
               disabled={!loginReady}
               onClick={() => startLogin("google")}
             >
@@ -81,7 +80,7 @@ export default function LoginPage() {
             </Button>
             <Button
               type="button"
-              className="h-12 w-full gap-3 bg-[#FEE500] text-sm font-medium text-[#3C1E1E] hover:bg-[#F5DC00] disabled:bg-[#FEE500]/70 disabled:text-[#3C1E1E]/60"
+              className="h-12 w-full gap-3 bg-[#FEE500] text-sm font-medium text-[#3C1E1E] hover:bg-[#F5DC00] disabled:opacity-70"
               disabled={!loginReady}
               onClick={() => startLogin("kakao")}
             >

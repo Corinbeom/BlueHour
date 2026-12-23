@@ -38,8 +38,7 @@ function dropCardOn(columnTitle: string) {
     getData: (type: string) => data.get(type) ?? "",
   };
   fireEvent.dragStart(screen.getByText("샘플커머스").closest("[draggable]")!, { dataTransfer });
-  const header = screen.getAllByText(columnTitle).find((el) => el.nextElementSibling)!.parentElement!;
-  fireEvent.drop(header.nextElementSibling!, { dataTransfer });
+  fireEvent.drop(screen.getByRole("region", { name: columnTitle }).lastElementChild!, { dataTransfer });
 }
 
 function renderView() {
@@ -114,6 +113,17 @@ describe("ApplicationTrackerView", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(mocks.updateStep).not.toHaveBeenCalled();
+  });
+
+  it("모바일 단계 전환은 카드가 있는 단계부터 열고 고른 단계로 바뀐다", () => {
+    mocks.step = "DOC_PASSED";
+    renderView();
+    expect(screen.getByRole("button", { name: /전형 진행/ })).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: /결과/ }));
+    expect(screen.getByRole("button", { name: /결과/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("region", { name: "전형 진행" })).toHaveClass("max-md:hidden");
+    expect(screen.getByRole("region", { name: "결과" })).not.toHaveClass("max-md:hidden");
   });
 
   it("다른 진행 칸에 놓으면 선택 없이 바로 단계를 바꾼다", async () => {

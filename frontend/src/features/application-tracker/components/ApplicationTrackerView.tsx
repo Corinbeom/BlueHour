@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 type ColumnKey = "APPLIED" | "IN_REVIEW" | "INTERVIEWING" | "FINAL";
 
@@ -87,6 +88,16 @@ function mapStepToColumn(step: RecruitmentStep): ColumnKey {
   }
 }
 
+const COLUMNS: ColumnKey[] = ["APPLIED", "IN_REVIEW", "INTERVIEWING", "FINAL"];
+// 모바일은 한 단계씩 보여준다. 처음에는 가장 급한 단계부터 연다.
+const MOBILE_PRIORITY: ColumnKey[] = ["INTERVIEWING", "IN_REVIEW", "APPLIED", "FINAL"];
+
+function appliedDateLabel(isoDate: string) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const date = `${month}월 ${day}일 지원`;
+  return year === new Date().getFullYear() ? date : `${year}년 ${date}`;
+}
+
 const COLUMN_META: Record<ColumnKey, { title: string; color: string }> = {
   APPLIED:      { title: "지원 완료", color: stepColor("APPLIED") },
   IN_REVIEW:    { title: "전형 진행", color: stepColor("DOC_PASSED") },
@@ -111,7 +122,7 @@ export function ApplicationTrackerView() {
   const [pendingResult, setPendingResult] = useState<RecruitmentEntry | null>(null);
   const [focusNotes, setFocusNotes] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [isPlatformsOpen, setIsPlatformsOpen] = useState(false);
+  const [pickedColumn, setPickedColumn] = useState<ColumnKey | null>(null);
 
   const grouped = useMemo(() => {
     const init: Record<ColumnKey, RecruitmentEntry[]> = {
@@ -146,9 +157,12 @@ export function ApplicationTrackerView() {
     mutationFn: async (input: { id: number; step: RecruitmentStep }) => {
       return await updateRecruitmentEntryStep(input);
     },
-    onSuccess: async () => {
+    onSuccess: async (_, { id, step }) => {
+      const company = entries.find((e) => e.id === id)?.companyName;
+      toast.success(`${company ? `${company}: ` : ""}‘${stepLabel(step)}’ 단계로 옮겼어요`);
       await qc.invalidateQueries({ queryKey: ["recruitmentEntries"] });
     },
+    onError: () => toast.error("단계를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요."),
   });
 
   const deleteMutation = useMutation({
@@ -177,6 +191,15 @@ export function ApplicationTrackerView() {
     stepMutation.mutate({ id: entryId, step: defaultStepForColumn(column) });
   }
 
+  const mobileColumn =
+    pickedColumn ?? MOBILE_PRIORITY.find((key) => grouped[key].length > 0) ?? "APPLIED";
+  const activeCount = entries.length - grouped.FINAL.length;
+
+  function openAdd() {
+    createMutation.reset();
+    setIsAddOpen(true);
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {/* ── Hero ── */}
@@ -184,13 +207,20 @@ export function ApplicationTrackerView() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">지원 현황</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            드래그로 단계를 옮기고, 카드 클릭으로 상세를 편집할 수 있어요.
+            {entries.length > 0 ? (
+              <>
+                전체 {entries.length}곳 중 {activeCount}곳 진행 중
+                <span className="max-md:hidden"> · 카드를 끌어 단계를 옮길 수 있어요</span>
+              </>
+            ) : (
+              "지원한 회사와 전형 단계를 한곳에서 관리해요"
+            )}
           </p>
         </div>
         <button
           type="button"
-          onClick={() => { createMutation.reset(); setIsAddOpen(true); }}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          onClick={openAdd}
+          className="inline-flex justify-center min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
           <span className="material-symbols-outlined text-[18px]">add_circle</span>
           지원 추가
@@ -206,101 +236,99 @@ export function ApplicationTrackerView() {
         </div>
       )}
 
-      {/* ── Stats strip ── */}
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { label: "총 지원", value: entries.length, icon: "description", iconCls: "text-primary bg-primary/10" },
-          { label: "면접", value: grouped.INTERVIEWING.length, icon: "event", iconCls: "text-amber-700 dark:text-amber-400 bg-amber-500/10" },
-          { label: "오퍼", value: entries.filter((e) => e.step === "OFFERED").length, icon: "workspace_premium", iconCls: "text-teal bg-teal/10" },
-        ].map((stat) => (
-          <div key={stat.label} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
-            <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", stat.iconCls)}>
-              <span className="material-symbols-outlined text-[18px]">{stat.icon}</span>
-            </div>
-            <div>
-              <p className="text-xl font-bold leading-none text-foreground">{stat.value}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
-            </div>
+      {!isLoading && !error && entries.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border px-6 py-16 text-center">
+          <div>
+            <p className="text-base font-medium text-foreground">아직 등록한 지원이 없어요</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              지원한 회사를 추가하면 단계별로 모아서 볼 수 있어요.
+            </p>
           </div>
-        ))}
-      </div>
-
-      {/* ── 지원하러 가기 ── */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <button
-          type="button"
-          onClick={() => setIsPlatformsOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between px-5 py-3.5"
-        >
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px] text-primary">link</span>
-            <span className="text-sm font-medium text-foreground">지원하러 가기</span>
-          </div>
-          <span
-            className={cn(
-              "material-symbols-outlined text-[18px] text-muted-foreground transition-transform",
-              isPlatformsOpen && "rotate-180"
-            )}
-          >
-            expand_more
-          </span>
-        </button>
-        {isPlatformsOpen && (
-          <div className="grid grid-cols-4 gap-3 border-t border-border px-5 py-4 sm:grid-cols-7">
-            {JOB_PLATFORMS.map((platform) => (
-              <a
-                key={platform.key}
-                href={platform.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col items-center gap-2 rounded-lg p-2 transition-colors hover:bg-muted/50"
+          <Button variant="outline" className="min-h-11 px-4" onClick={openAdd}>
+            첫 지원 추가하기
+          </Button>
+        </div>
+      ) : (!error || entries.length > 0) && (
+        <div className="flex flex-col gap-4">
+          {/* 모바일 단계 전환 */}
+          <div className="grid grid-cols-4 rounded-xl border border-border bg-card p-1 md:hidden" role="group" aria-label="전형 단계">
+            {COLUMNS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={mobileColumn === key}
+                onClick={() => setPickedColumn(key)}
+                className={cn(
+                  "flex min-h-12 flex-col items-center justify-center rounded-lg text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  mobileColumn === key ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground"
+                )}
               >
-                <PlatformLogo src={platform.logo} name={platform.name} platformKey={platform.key} />
-                <span className="text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
-                  {platform.name}
-                </span>
-              </a>
+                <span className="text-sm font-bold tabular-nums">{grouped[key].length}</span>
+                {COLUMN_META[key].title}
+              </button>
             ))}
           </div>
-        )}
-      </div>
 
-      {/* ── Kanban board ── */}
-      <section className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {(["APPLIED", "IN_REVIEW", "INTERVIEWING", "FINAL"] as const).map((key) => (
-          <KanbanColumn
-            key={key}
-            columnKey={key}
-            count={grouped[key].length}
-            isDragOver={dragOver === key}
-            onDragOver={() => setDragOver(key)}
-            onDragLeave={() => setDragOver(null)}
-            onDrop={(entryId) => { setDragOver(null); handleDrop(key, entryId); }}
-          >
-            {isLoading ? (
-              <div className="flex h-16 items-center justify-center rounded-xl border border-dashed border-border">
-                <p className="text-xs text-muted-foreground">불러오는 중...</p>
-              </div>
-            ) : grouped[key].length === 0 ? (
-              <EmptySlot />
-            ) : (
-              grouped[key].map((e) => (
-                <KanbanCard
-                  key={e.id}
-                  id={e.id}
-                  company={e.companyName}
-                  role={e.position}
-                  step={e.step}
-                  appliedDate={e.appliedDate ?? null}
-                  onStepChange={(step) => stepMutation.mutate({ id: e.id, step })}
-                  onDragStart={(id) => void id}
-                  onOpenDetails={() => openDetails(e)}
-                  onOpenNotes={() => openDetails(e, true)}
-                />
-              ))
-            )}
-          </KanbanColumn>
-        ))}
+          {/* ── Kanban board ── */}
+          <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {COLUMNS.map((key) => (
+              <KanbanColumn
+                key={key}
+                columnKey={key}
+                count={grouped[key].length}
+                hiddenOnMobile={mobileColumn !== key}
+                isDragOver={dragOver === key}
+                onDragOver={() => setDragOver(key)}
+                onDragLeave={() => setDragOver(null)}
+                onDrop={(entryId) => { setDragOver(null); handleDrop(key, entryId); }}
+              >
+                {isLoading ? (
+                  <div className="flex h-16 items-center justify-center rounded-xl border border-dashed border-border">
+                    <p className="text-xs text-muted-foreground">불러오는 중...</p>
+                  </div>
+                ) : grouped[key].length === 0 ? (
+                  <EmptySlot />
+                ) : (
+                  grouped[key].map((e) => (
+                    <KanbanCard
+                      key={e.id}
+                      id={e.id}
+                      company={e.companyName}
+                      role={e.position}
+                      step={e.step}
+                      appliedDate={e.appliedDate ?? null}
+                      onStepChange={(step) => stepMutation.mutate({ id: e.id, step })}
+                      onDragStart={(id) => void id}
+                      onOpenDetails={() => openDetails(e)}
+                      onOpenNotes={() => openDetails(e, true)}
+                    />
+                  ))
+                )}
+              </KanbanColumn>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── 채용 사이트 ── */}
+      <section className="border-t border-border pt-5" aria-labelledby="job-sites">
+        <h2 id="job-sites" className="text-sm font-medium text-foreground">채용 사이트에서 공고 찾기</h2>
+        <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-7">
+          {JOB_PLATFORMS.map((platform) => (
+            <a
+              key={platform.key}
+              href={platform.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col items-center gap-2 rounded-lg p-2 transition-colors hover:bg-muted/50"
+            >
+              <PlatformLogo src={platform.logo} name={platform.name} platformKey={platform.key} />
+              <span className="text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+                {platform.name}
+              </span>
+            </a>
+          ))}
+        </div>
       </section>
 
       {pendingResult && (
@@ -360,6 +388,7 @@ export function ApplicationTrackerView() {
 function KanbanColumn({
   columnKey,
   count,
+  hiddenOnMobile,
   children,
   isDragOver,
   onDragOver,
@@ -368,6 +397,7 @@ function KanbanColumn({
 }: {
   columnKey: ColumnKey;
   count: number;
+  hiddenOnMobile: boolean;
   children: React.ReactNode;
   isDragOver: boolean;
   onDragOver: () => void;
@@ -376,9 +406,12 @@ function KanbanColumn({
 }) {
   const meta = COLUMN_META[columnKey];
   return (
-    <div className="flex min-h-[480px] flex-col gap-3">
+    <section
+      aria-label={meta.title}
+      className={cn("flex flex-col gap-3 md:min-h-[360px]", hiddenOnMobile && "max-md:hidden")}
+    >
       {/* Column header */}
-      <div className="flex items-center gap-2 px-1">
+      <div className="flex items-center gap-2 px-1 max-md:hidden">
         <div className="size-2 rounded-full" style={{ background: meta.color }} />
         <span className="text-sm font-medium text-foreground">{meta.title}</span>
         <span className="ml-auto text-xs text-muted-foreground">{count}</span>
@@ -401,7 +434,7 @@ function KanbanColumn({
       >
         {children}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -429,11 +462,7 @@ function KanbanCard({
 }) {
   return (
     <div
-      className={cn(
-        "group cursor-grab overflow-hidden rounded-xl border border-border bg-card transition-colors hover:bg-accent/30",
-        "border-l-[3px]"
-      )}
-      style={{ borderLeftColor: stepColor(step) }}
+      className="group cursor-grab overflow-hidden rounded-xl border border-border bg-card transition-colors hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       draggable
       role="button"
       tabIndex={0}
@@ -460,15 +489,14 @@ function KanbanCard({
 
         {/* Applied date */}
         {appliedDate && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="material-symbols-outlined text-[18px]">calendar_today</span>
-            {appliedDate}
-          </div>
+          <p className="text-xs tabular-nums text-muted-foreground">{appliedDateLabel(appliedDate)}</p>
         )}
 
         {/* Step selector + notes */}
         <div className="flex items-center justify-between gap-2">
+          <span className="size-2 shrink-0 rounded-full" style={{ background: stepColor(step) }} aria-hidden="true" />
           <select
+            aria-label={`${company} 전형 단계`}
             value={step}
             onChange={(e) => onStepChange(e.target.value as RecruitmentStep)}
             onPointerDown={(e) => e.stopPropagation()}
@@ -961,7 +989,7 @@ function PlatformLogo({ src, name }: { src: string; name: string; platformKey: s
     );
   }
   return (
-    <div className="flex size-10 items-center justify-center">
+    <div className="flex size-10 items-center justify-center overflow-hidden rounded-lg dark:bg-white">
       <Image
         src={src}
         alt={`${name} 로고`}
@@ -978,7 +1006,7 @@ function PlatformLogo({ src, name }: { src: string; name: string; platformKey: s
 function EmptySlot() {
   return (
     <div className="flex h-20 items-center justify-center rounded-xl border border-dashed border-border">
-      <p className="text-xs text-muted-foreground">비어있음</p>
+      <p className="text-xs text-muted-foreground">아직 없어요</p>
     </div>
   );
 }
