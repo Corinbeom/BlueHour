@@ -92,7 +92,9 @@ function FilePreviewModal({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-foreground">{file.title}</p>
-            <p className="truncate text-xs text-muted-foreground">{file.originalFilename}</p>
+            {file.originalFilename !== file.title && (
+              <p className="truncate text-xs text-muted-foreground">{file.originalFilename}</p>
+            )}
           </div>
           {blobUrl && (
             <a
@@ -176,7 +178,8 @@ function FileRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-foreground">{file.title}</p>
         <p className="truncate text-xs text-muted-foreground">
-          {file.originalFilename} · {formatBytes(file.sizeBytes)}
+          {file.originalFilename !== file.title && `${file.originalFilename} · `}
+          {formatBytes(file.sizeBytes)}
         </p>
         <div className="mt-0.5 flex items-center gap-1.5">
           <div className={cn("size-1.5 rounded-full", dot.color)} />
@@ -322,7 +325,7 @@ export function ProfileView() {
                   onClick={() => setFileTab(type)}
                   className={cn(
                     "min-h-9 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11",
-                    fileTab === type ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    fileTab === type ? "bg-card text-foreground shadow-sm dark:bg-input" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {FILE_TYPE_LABEL[type]} <span className="tabular-nums">{count}</span>

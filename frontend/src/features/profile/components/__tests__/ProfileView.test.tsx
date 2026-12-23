@@ -4,6 +4,7 @@ import { ProfileView } from "../ProfileView";
 
 const mocks = vi.hoisted(() => ({
   upload: vi.fn(),
+  files: [] as unknown[],
   user: { id: 1, email: "user@example.com", displayName: "사용자", photoUrl: null, targetRoles: ["백엔드 개발자"] },
 }));
 
@@ -11,7 +12,7 @@ vi.mock("@/features/auth/hooks/useAuth", () => ({ useAuth: () => ({ user: mocks.
 vi.mock("@/features/auth/hooks/useDeleteAccount", () => ({ useDeleteAccount: () => ({ mutate: vi.fn(), isPending: false }) }));
 vi.mock("../InterviewMailScheduleCard", () => ({ InterviewMailScheduleCard: () => null }));
 vi.mock("../../hooks/useResumeFiles", () => ({
-  useResumeFiles: () => ({ data: [], isLoading: false }),
+  useResumeFiles: () => ({ data: mocks.files, isLoading: false }),
   useUploadResumeFile: () => ({ mutate: mocks.upload, reset: vi.fn(), isPending: false, error: null }),
   useDeleteResumeFile: () => ({ mutate: vi.fn(), isPending: false }),
 }));
@@ -19,6 +20,7 @@ vi.mock("../../hooks/useResumeFiles", () => ({
 afterEach(() => {
   cleanup();
   mocks.upload.mockReset();
+  mocks.files = [];
 });
 
 describe("ProfileView", () => {
@@ -33,6 +35,19 @@ describe("ProfileView", () => {
       { file, fileType: "PORTFOLIO", title: undefined },
       expect.anything(),
     );
+  });
+
+  it("제목이 파일 이름과 같으면 파일 이름을 한 번만 보여준다", () => {
+    const file = { fileType: "RESUME", originalFilename: "resume.pdf", sizeBytes: 1024, extractStatus: "EXTRACTED" };
+    mocks.files = [
+      { ...file, id: 1, title: "resume.pdf" },
+      { ...file, id: 2, title: "하반기 이력서" },
+    ];
+    render(<ProfileView />);
+
+    expect(screen.getAllByText("resume.pdf")).toHaveLength(1);
+    expect(screen.getByText("1.0 KB")).toBeInTheDocument();
+    expect(screen.getByText("resume.pdf · 1.0 KB")).toBeInTheDocument();
   });
 
   it("관심 직무는 바뀌었을 때만 저장할 수 있다", () => {
