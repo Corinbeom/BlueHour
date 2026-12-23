@@ -34,8 +34,7 @@ public class Member {
     @Column(name = "photo_url", length = 1024)
     private String photoUrl;
 
-    @Lob
-    @Column(name = "coaching_report_json")
+    @Column(name = "coaching_report_json", columnDefinition = "text")
     private String coachingReportJson;
 
     @Column(name = "coaching_report_generated_at")

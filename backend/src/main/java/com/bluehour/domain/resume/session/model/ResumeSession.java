@@ -48,12 +48,10 @@ public class ResumeSession {
     })
     private StoredFileRef portfolioFile;
 
-    @Lob
-    @Column
+    @Column(columnDefinition = "text")
     private String resumeText;
 
-    @Lob
-    @Column
+    @Column(columnDefinition = "text")
     private String portfolioText;
 
     @Enumerated(EnumType.STRING)
@@ -69,8 +67,7 @@ public class ResumeSession {
     @Column
     private LocalDateTime completedAt;
 
-    @Lob
-    @Column
+    @Column(columnDefinition = "text")
     private String reportJson;
 
     @BatchSize(size = 50)

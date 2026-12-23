@@ -16,8 +16,7 @@ public class CsQuizAttempt {
     @JoinColumn(name = "question_id", nullable = false)
     private CsQuizQuestion question;
 
-    @Lob
-    @Column(name = "answer_text")
+    @Column(name = "answer_text", columnDefinition = "text")
     private String answerText;
 
     @Column(name = "selected_choice_index")
