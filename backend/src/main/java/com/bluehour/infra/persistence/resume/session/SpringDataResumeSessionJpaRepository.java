@@ -15,7 +15,7 @@ public interface SpringDataResumeSessionJpaRepository extends JpaRepository<Resu
     @EntityGraph(attributePaths = {"questions"})
     List<ResumeSession> findAllByMemberIdOrderByCreatedAtDesc(Long memberId);
 
-    // 엔티티를 읽으면 @Lob 글마다 DB를 여러 번 더 오가므로 필요한 값만 조회한다.
+    // 이력서 본문과 리포트 같은 긴 글까지 읽지 않도록 필요한 값만 조회한다.
     @Query("""
             SELECT new com.bluehour.domain.resume.session.port.RecentResumeSession(
                 s.positionType, s.status, s.completedAt, SIZE(s.questions))

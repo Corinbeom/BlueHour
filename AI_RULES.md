@@ -42,6 +42,7 @@ Frontend
 * Gemini access must go through the existing AI integration layer.
 * File upload limit: 10MB per file.
 * Multipart request limit: 20MB.
+* Map long `String` fields with `@Column(columnDefinition = "text")`, never `@Lob`. On PostgreSQL `@Lob` creates an `oid` column that needs many extra database round trips per value.
 
 ## Code Changes
 

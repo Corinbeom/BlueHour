@@ -20,8 +20,7 @@ public class RecruitmentEntryNote {
     @JoinColumn(name = "entry_id", nullable = false)
     private RecruitmentEntry entry;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "text")
     private String content;
 
     @Column(nullable = false, updatable = false)

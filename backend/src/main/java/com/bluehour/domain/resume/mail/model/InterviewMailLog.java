@@ -19,8 +19,7 @@ public class InterviewMailLog {
     @Column(nullable = false)
     private int questionCount;
 
-    @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "text")
     private String questionsJson;
 
     @Column(nullable = false)

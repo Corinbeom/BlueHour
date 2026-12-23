@@ -21,8 +21,7 @@ public class CsQuizFeedback {
     @Column(name = "improvement", length = 2000)
     private List<String> improvements = new ArrayList<>();
 
-    @Lob
-    @Column(name = "suggested_answer")
+    @Column(name = "suggested_answer", columnDefinition = "text")
     private String suggestedAnswer;
 
     @ElementCollection
