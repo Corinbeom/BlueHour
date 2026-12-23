@@ -10,6 +10,6 @@ export default function SpeechInterviewResultRoute() {
 }
 
 export const metadata = {
-  title: "스피치 면접 결과 | Bluehour",
+  title: "스피치 면접 결과 | BlueHour",
   description: "스피치 면접 결과 및 AI 피드백 확인",
 };

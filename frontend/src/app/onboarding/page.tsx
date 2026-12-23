@@ -46,8 +46,8 @@ export default function OnboardingPage() {
     <main className="min-h-screen bg-background px-5 py-10 text-foreground">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-3xl flex-col justify-center gap-8">
         <div>
-          <p className="text-sm font-semibold text-muted-foreground">Bluehour AI Coach</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-normal text-foreground">
+          <p className="text-sm font-medium text-muted-foreground">BlueHour AI 코치</p>
+          <h1 className="mt-2 text-2xl font-bold text-foreground">
             준비 중인 직무를 알려주세요
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">
@@ -73,7 +73,7 @@ export default function OnboardingPage() {
             type="button"
             disabled={isSaving}
             onClick={() => void saveRoles([])}
-            className="h-11 px-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+            className="h-11 px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
           >
             나중에 설정
           </button>

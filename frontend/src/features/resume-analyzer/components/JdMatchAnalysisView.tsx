@@ -9,14 +9,14 @@ import { cn } from "@/lib/utils";
 
 function matchRateColor(rate: number): { bar: string; text: string; bg: string } {
   if (rate >= 80) return { bar: "bg-teal", text: "text-teal", bg: "bg-teal/10" };
-  if (rate >= 60) return { bar: "bg-amber-500", text: "text-amber-600", bg: "bg-amber-500/10" };
+  if (rate >= 60) return { bar: "bg-amber-500", text: "text-amber-700 dark:text-amber-400", bg: "bg-amber-500/10" };
   return { bar: "bg-destructive", text: "text-destructive", bg: "bg-destructive/10" };
 }
 
 function importanceBadge(importance: MissingKeyword["importance"]) {
   switch (importance) {
     case "HIGH": return "bg-destructive/10 text-destructive";
-    case "MID": return "bg-amber-500/10 text-amber-600";
+    case "MID": return "bg-amber-500/10 text-amber-700 dark:text-amber-400";
     default: return "bg-muted text-muted-foreground";
   }
 }
@@ -56,8 +56,7 @@ export function JdMatchAnalysisView() {
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
       {/* Header */}
       <div>
-        <p className="text-xs font-semibold text-teal">DOCUMENT MATCH</p>
-        <h1 className="mt-1 text-[22px] font-bold text-foreground">공고 매칭</h1>
+        <h1 className="text-2xl font-bold text-foreground">공고 매칭</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           이력서와 채용공고를 비교해 먼저 보완할 키워드를 확인하세요.
         </p>
@@ -67,11 +66,11 @@ export function JdMatchAnalysisView() {
 
       {/* Input form */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl border border-teal/25 bg-card p-5">
-        <h2 className="text-sm font-semibold text-foreground">{result ? "다른 공고 분석하기" : "분석할 자료 입력"}</h2>
+        <h2 className="text-sm font-medium text-foreground">{result ? "다른 공고 분석하기" : "분석할 자료 입력"}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Resume select */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">이력서 선택 *</label>
+            <label className="text-xs font-medium text-muted-foreground">이력서 선택 *</label>
             <select
               value={resumeId}
               onChange={(e) => setResumeId(e.target.value)}
@@ -87,14 +86,14 @@ export function JdMatchAnalysisView() {
             </select>
             {resumeFiles.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                추출 완료된 이력서가 없습니다. <Link href="/profile" className="font-semibold text-teal underline">이력서 등록하기</Link>
+                추출 완료된 이력서가 없습니다. <Link href="/profile" className="font-medium text-teal underline">이력서 등록하기</Link>
               </p>
             )}
           </div>
 
           {/* Portfolio select */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">포트폴리오 선택 (선택)</label>
+            <label className="text-xs font-medium text-muted-foreground">포트폴리오 선택 (선택)</label>
             <select
               value={portfolioResumeId}
               onChange={(e) => setPortfolioResumeId(e.target.value)}
@@ -112,9 +111,9 @@ export function JdMatchAnalysisView() {
 
         {/* JD textarea */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-muted-foreground">
+          <label className="text-xs font-medium text-muted-foreground">
             채용공고(JD) 텍스트 *
-            <span className="ml-2 font-normal text-muted-foreground/70">
+            <span className="ml-2 font-normal text-muted-foreground">
               {jdText.length}/5000
             </span>
           </label>
@@ -131,16 +130,16 @@ export function JdMatchAnalysisView() {
         <button
           type="submit"
           disabled={analysisMutation.isPending || !resumeId || !jdText.trim()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 self-start"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50 self-start"
         >
           {analysisMutation.isPending ? (
             <>
-              <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+              <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
               분석 중...
             </>
           ) : (
             <>
-              <span className="material-symbols-outlined text-sm">smart_toy</span>
+              <span className="material-symbols-outlined text-[18px]">smart_toy</span>
               AI 분석 시작
             </>
           )}
@@ -167,16 +166,16 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
       {/* Match rate card */}
       <div className={cn("flex items-center gap-5 rounded-xl border border-border bg-card p-5", colors.bg)}>
         <div className="flex flex-col items-center">
-          <span className={cn("text-5xl font-black tabular-nums", colors.text)}>
+          <span className={cn("text-5xl font-bold tabular-nums", colors.text)}>
             {result.matchRate}
           </span>
-          <span className={cn("text-xs font-semibold", colors.text)}>%</span>
+          <span className={cn("text-xs font-medium", colors.text)}>%</span>
         </div>
         <div className="flex-1">
-          <p className="text-sm font-semibold text-foreground">핵심 비교 결과</p>
+          <p className="text-sm font-medium text-foreground">핵심 비교 결과</p>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className={cn("h-full rounded-full transition-all duration-500", colors.bar)}
+              className={cn("h-full rounded-full transition-[width] duration-500", colors.bar)}
               style={{ width: `${result.matchRate}%` }}
             />
           </div>
@@ -189,7 +188,7 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
         <div className="rounded-xl border border-amber-500/25 bg-card p-5">
           <div className="mb-3 flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px] text-amber-500">warning</span>
-            <h3 className="text-sm font-semibold text-foreground">보완 필요 키워드</h3>
+            <h3 className="text-sm font-medium text-foreground">보완 필요 키워드</h3>
             <span className="ml-auto text-xs text-muted-foreground">{result.missingKeywords.length}개</span>
           </div>
           {result.missingKeywords.length === 0 ? (
@@ -199,12 +198,12 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
               {result.missingKeywords.map((kw, i) => (
                 <div key={i} className="rounded-lg border border-border bg-background p-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-foreground">{kw.keyword}</span>
-                    <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold", importanceBadge(kw.importance))}>
+                    <span className="text-xs font-medium text-foreground">{kw.keyword}</span>
+                    <span className={cn("rounded px-1.5 py-0.5 text-xs font-bold", importanceBadge(kw.importance))}>
                       {importanceLabel(kw.importance)}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed">{kw.suggestion}</p>
+                  <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{kw.suggestion}</p>
                 </div>
               ))}
             </div>
@@ -215,7 +214,7 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="mb-3 flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px] text-teal">check_circle</span>
-            <h3 className="text-sm font-semibold text-foreground">매칭 키워드</h3>
+            <h3 className="text-sm font-medium text-foreground">매칭 키워드</h3>
             <span className="ml-auto text-xs text-muted-foreground">{result.matchedKeywords.length}개</span>
           </div>
           {result.matchedKeywords.length === 0 ? (
@@ -226,7 +225,7 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
                 <span
                   key={i}
                   title={kw.category}
-                  className="rounded-md bg-teal/10 px-2.5 py-1 text-xs font-semibold text-teal"
+                  className="rounded-md bg-teal/10 px-2.5 py-1 text-xs font-medium text-teal"
                 >
                   {kw.keyword}
                 </span>
@@ -241,12 +240,12 @@ function AnalysisResult({ result }: { result: JdMatchAnalysis }) {
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="mb-3 flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px] text-primary">tips_and_updates</span>
-            <h3 className="text-sm font-semibold text-foreground">AI 보완 제안</h3>
+            <h3 className="text-sm font-medium text-foreground">AI 보완 제안</h3>
           </div>
           <ol className="flex flex-col gap-2">
             {result.recommendations.map((rec, i) => (
               <li key={i} className="flex gap-3">
-                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold text-primary">
+                <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                   {i + 1}
                 </span>
                 <p className="text-sm text-foreground leading-relaxed">{rec}</p>

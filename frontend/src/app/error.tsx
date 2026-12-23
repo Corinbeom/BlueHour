@@ -20,7 +20,7 @@ export default function ErrorPage({
     <div className="flex min-h-screen items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-destructive/10">
+          <div className="flex size-16 items-center justify-center rounded-xl bg-destructive/10">
             <span className="material-symbols-outlined text-3xl text-destructive">
               error
             </span>

@@ -1,49 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useCsQuizSessions } from "../hooks/useCsQuizSessions";
 import { useDeleteCsQuizSession } from "../hooks/useCsQuizMutations";
-import { TOPIC_LABEL, DIFFICULTY_META } from "../constants";
+import { useCsQuizStats } from "../hooks/useCsQuizStats";
+import { TOPIC_LABEL, DIFFICULTY_META, findWeakestTopic } from "../constants";
 import type { CsQuizSession } from "../api/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useResumeSessions } from "@/features/resume-analyzer/hooks/useResumeSessions";
 import { LearningInsights } from "@/features/dashboard/components/LearningInsights";
 
-type StatusConfig = {
-  label: string;
-  dotColor: string;
-  textColor: string;
+/** 바로 풀 수 있는 세션은 표시하지 않고, 그렇지 않은 상태만 알린다. */
+const STATUS_NOTE: Record<string, { label: string; className: string } | undefined> = {
+  CREATED: { label: "생성 중", className: "text-amber-700 dark:text-amber-400" },
+  FAILED: { label: "생성 실패", className: "text-destructive" },
 };
-
-function statusConfig(status: string): StatusConfig {
-  switch (status) {
-    case "QUESTIONS_READY":
-      return {
-        label: "준비됨",
-        dotColor: "bg-primary",
-        textColor: "text-primary",
-      };
-    case "CREATED":
-      return {
-        label: "생성 중",
-        dotColor: "bg-amber-500",
-        textColor: "text-amber-600",
-      };
-    case "FAILED":
-      return {
-        label: "실패",
-        dotColor: "bg-destructive",
-        textColor: "text-destructive",
-      };
-    default:
-      return {
-        label: status,
-        dotColor: "bg-muted-foreground/40",
-        textColor: "text-muted-foreground",
-      };
-  }
-}
 
 function formatLastActivity(isoString: string | null): string {
   if (!isoString) return "";
@@ -59,18 +32,20 @@ function formatLastActivity(isoString: string | null): string {
   return date.toLocaleDateString("ko-KR");
 }
 
+const RECENT_COUNT = 5;
+
 export function StudyQuizHubView() {
   const { data: sessions = [], isLoading, error } = useCsQuizSessions();
   const { data: resumeSessions = [] } = useResumeSessions();
+  const [showAll, setShowAll] = useState(false);
   const deleteSession = useDeleteCsQuizSession();
 
-  const readyCount = sessions.filter((s) => s.status === "QUESTIONS_READY").length;
-  const failedCount = sessions.filter((s) => s.status === "FAILED").length;
+  const { data: stats } = useCsQuizStats();
+  const hasStats = stats != null && stats.totalAttempts > 0;
+  const weakest = hasStats ? findWeakestTopic(stats.topicAccuracies) : null;
 
-  function onDelete(e: React.MouseEvent, sessionId: number) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!confirm("이 세션을 삭제하시겠어요?")) return;
+  function onDelete(sessionId: number) {
+    if (!confirm("이 퀴즈를 삭제하시겠어요?")) return;
     deleteSession.mutate(sessionId);
   }
 
@@ -79,68 +54,57 @@ export function StudyQuizHubView() {
       {/* ── Hero ── */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-bold text-foreground">CS 퀴즈</h1>
+          <h1 className="text-2xl font-bold text-foreground">CS 퀴즈</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            객관식 60% + 주관식 40%로 CS 지식을 점검하고 AI 피드백을 받아보세요.
+            객관식과 주관식으로 기본기를 점검하고 AI 피드백을 받아요
           </p>
         </div>
         <Link
           href="/study-quiz/practice"
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90"
+          className={cn(
+            "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors",
+            weakest
+              ? "border border-border bg-card text-foreground hover:bg-muted"
+              : "bg-primary text-primary-foreground hover:bg-primary/90"
+          )}
         >
-          <span className="material-symbols-outlined text-sm">school</span>
-          새 세션 시작
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          새 퀴즈 만들기
         </Link>
       </div>
 
-      {/* ── Stats strip ── */}
-      {!isLoading && sessions.length > 0 && (
-        <div className="grid grid-cols-3 gap-3 sm:max-w-lg">
-          {[
-            {
-              label: "전체 세션",
-              value: sessions.length,
-              icon: "quiz",
-              iconCls: "text-muted-foreground bg-muted",
-            },
-            {
-              label: "준비됨",
-              value: readyCount,
-              icon: "check_circle",
-              iconCls: "text-primary bg-primary/10",
-            },
-            {
-              label: "실패",
-              value: failedCount,
-              icon: "error",
-              iconCls: "text-destructive bg-destructive/10",
-            },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center"
+      {/* ── 다시 풀 토픽 ── */}
+      {weakest && stats && (
+        <section className="grid overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-[1fr_auto]">
+          <div className="p-5 sm:p-6">
+            <p className="text-sm font-medium text-primary">다시 풀면 좋은 토픽</p>
+            <h2 className="mt-1.5 text-xl font-bold text-foreground">
+              {TOPIC_LABEL[weakest.topic] ?? weakest.topic} 정답률이 {Math.round(weakest.accuracy * 100)}%예요
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              지금까지 {weakest.totalAttempts}번 풀어 {weakest.correctCount}번 맞혔어요
+            </p>
+            <Link
+              href={`/study-quiz/practice?topic=${weakest.topic}`}
+              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 max-sm:w-full"
             >
-              <div
-                className={cn(
-                  "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                  stat.iconCls
-                )}
-              >
-                <span className="material-symbols-outlined text-[20px]">{stat.icon}</span>
-              </div>
-              <div>
-                <p className="text-xl font-bold leading-none text-foreground">{stat.value}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{stat.label}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+              {TOPIC_LABEL[weakest.topic] ?? weakest.topic} 퀴즈 풀기
+            </Link>
+          </div>
+          <dl className="flex items-baseline gap-3 border-t border-border p-5 sm:min-w-44 sm:flex-col sm:justify-center sm:gap-1 sm:border-l sm:border-t-0 sm:p-6">
+            <dt className="text-sm text-muted-foreground">전체 정답률</dt>
+            <dd className="text-2xl font-bold tabular-nums text-foreground">{Math.round(stats.overallAccuracy * 100)}%</dd>
+            <dd className="text-xs tabular-nums text-muted-foreground">
+              {stats.totalAttempts}번 중 {stats.correctCount}번 정답
+            </dd>
+          </dl>
+        </section>
       )}
 
       {/* ── Session list ── */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-foreground">세션 이력</span>
+          <h2 className="text-base font-bold text-foreground">최근 퀴즈</h2>
           {sessions.length > 0 && (
             <span className="text-xs text-muted-foreground">{sessions.length}개</span>
           )}
@@ -155,17 +119,11 @@ export function StudyQuizHubView() {
             </p>
           </div>
         ) : isLoading ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="animate-pulse rounded-xl border border-border bg-card p-4"
-              >
-                <div className="h-3 w-1/2 rounded bg-muted" />
-                <div className="mt-3 h-4 w-3/4 rounded bg-muted" />
-                <div className="mt-2 h-3 w-1/3 rounded bg-muted" />
-                <div className="mt-4 h-px w-full bg-muted" />
-                <div className="mt-3 h-3 w-1/4 rounded bg-muted" />
+              <div key={i} className="flex h-[72px] flex-col justify-center gap-2 px-5">
+                <div className="h-4 w-1/3 rounded bg-muted" />
+                <div className="h-3 w-1/4 rounded bg-muted" />
               </div>
             ))}
           </div>
@@ -177,107 +135,80 @@ export function StudyQuizHubView() {
             <p className="text-sm text-muted-foreground">아직 퀴즈 기록이 없어요.</p>
             <Link
               href="/study-quiz/practice"
-              className="text-sm font-semibold text-primary hover:underline"
+              className="text-sm font-medium text-primary hover:underline"
             >
               첫 퀴즈 시작하기
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {sessions.map((session) => (
-              <SessionCard
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {(showAll ? sessions : sessions.slice(0, RECENT_COUNT)).map((session) => (
+              <SessionRow
                 key={session.id}
                 session={session}
                 onDelete={onDelete}
                 isDeleting={deleteSession.isPending}
               />
             ))}
-          </div>
+          </ul>
+        )}
+        {sessions.length > RECENT_COUNT && !showAll && (
+          <Button variant="ghost" className="min-h-11 self-center px-4" onClick={() => setShowAll(true)}>
+            {sessions.length - RECENT_COUNT}개 더 보기
+          </Button>
         )}
       </div>
 
-      <LearningInsights quizSessions={sessions} resumeSessions={resumeSessions} />
+      <LearningInsights quizSessions={sessions} resumeSessions={resumeSessions} weakestTopic={weakest?.topic} />
     </div>
   );
 }
 
-function SessionCard({
+function SessionRow({
   session,
   onDelete,
   isDeleting,
 }: {
   session: CsQuizSession;
-  onDelete: (e: React.MouseEvent, id: number) => void;
+  onDelete: (id: number) => void;
   isDeleting: boolean;
 }) {
   const topics = Array.isArray(session.topics) ? session.topics : [];
-  const diffMeta = DIFFICULTY_META[session.difficulty];
-  const cfg = statusConfig(session.status);
-  const lastActivityLabel = formatLastActivity(session.updatedAt ?? session.createdAt);
+  const difficulty = DIFFICULTY_META[session.difficulty]?.label;
+  const note = STATUS_NOTE[session.status];
+  const details = [
+    // 제목에 토픽이 모두 들어 있으면 다시 쓰지 않는다.
+    session.title !== topics.map((t) => TOPIC_LABEL[t] ?? t).join(" · ") &&
+      topics.map((t) => TOPIC_LABEL[t] ?? t).join(", "),
+    difficulty && `난이도 ${difficulty}`,
+    `${session.questions.length}문항`,
+  ].filter(Boolean);
 
   return (
-    <Link
-      href={`/study-quiz/practice?sessionId=${session.id}`}
-      className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-    >
-      <div
-        className={cn(
-          "flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card p-4 transition-colors hover:bg-accent/30"
-        )}
+    <li className="flex items-center gap-1 pr-2 transition-colors hover:bg-accent/30">
+      <Link
+        href={`/study-quiz/practice?sessionId=${session.id}`}
+        className="flex min-h-[72px] min-w-0 flex-1 items-center gap-4 rounded-lg py-3 pl-5 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
       >
-        {/* Status row */}
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <div className={cn("size-1.5 rounded-full", cfg.dotColor)} />
-            <span className={cn("text-xs font-semibold", cfg.textColor)}>{cfg.label}</span>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-6 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive"
-            disabled={isDeleting}
-            onClick={(e) => onDelete(e, session.id)}
-          >
-            <span className="material-symbols-outlined text-sm">delete</span>
-          </Button>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-foreground">{session.title}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{details.join(" · ")}</p>
         </div>
-
-        {/* Title */}
-        <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
-          {session.title}
-        </p>
-
-        {/* Tags */}
-        <div className="mt-2 flex min-h-[22px] flex-wrap gap-1">
-          {topics.slice(0, 2).map((t) => (
-            <span
-              key={t}
-              className="rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground"
-            >
-              {TOPIC_LABEL[t] ?? t}
-            </span>
-          ))}
-          {topics.length > 2 && (
-            <span className="text-[11px] text-muted-foreground">+{topics.length - 2}</span>
-          )}
-          {diffMeta && (
-            <span
-              className={cn(
-                "rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold",
-                diffMeta.color
-              )}
-            >
-              {diffMeta.label}
-            </span>
-          )}
+        <div className="shrink-0 text-right text-xs">
+          {note && <p className={cn("mb-0.5 font-medium", note.className)}>{note.label}</p>}
+          <p className="text-muted-foreground">{formatLastActivity(session.updatedAt ?? session.createdAt)}</p>
         </div>
-
-        {/* Footer */}
-        <div className="mt-auto flex items-center justify-between border-t border-border pt-3 mt-3">
-          <span className="text-xs text-muted-foreground">{session.questions.length}문항</span>
-          <span className="text-xs text-muted-foreground">{lastActivityLabel}</span>
-        </div>
-      </div>
-    </Link>
+      </Link>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={`${session.title} 삭제`}
+        className="size-11 text-muted-foreground hover:text-destructive"
+        disabled={isDeleting}
+        onClick={() => onDelete(session.id)}
+      >
+        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+      </Button>
+    </li>
   );
 }

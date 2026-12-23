@@ -26,14 +26,16 @@ function formatBytes(bytes: number | null): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const FILE_TYPE_LABEL: Record<ResumeFileType, string> = { RESUME: "이력서", PORTFOLIO: "포트폴리오" };
+
 function extractStatusDot(status: string) {
   switch (status) {
     case "EXTRACTED":
-      return { color: "bg-teal", label: "추출 완료" };
+      return { color: "bg-teal", label: "사용할 수 있어요" };
     case "FAILED":
-      return { color: "bg-destructive", label: "추출 실패" };
+      return { color: "bg-destructive", label: "내용을 읽지 못했어요" };
     default:
-      return { color: "bg-amber-500", label: "추출 대기" };
+      return { color: "bg-amber-500", label: "내용을 읽는 중이에요" };
   }
 }
 
@@ -82,23 +84,23 @@ function FilePreviewModal({
         onClick={onClose}
       />
       {/* Modal */}
-      <div className="relative z-10 flex h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+      <div className="relative z-10 flex h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
         {/* Header */}
         <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-3">
           <span className="material-symbols-outlined text-[18px] text-muted-foreground">
             {file.fileType === "RESUME" ? "description" : "folder_open"}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-foreground">{file.title}</p>
+            <p className="truncate text-sm font-medium text-foreground">{file.title}</p>
             <p className="truncate text-xs text-muted-foreground">{file.originalFilename}</p>
           </div>
           {blobUrl && (
             <a
               href={blobUrl}
               download={file.originalFilename ?? "file"}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
-              <span className="material-symbols-outlined text-sm">download</span>
+              <span className="material-symbols-outlined text-[18px]">download</span>
               다운로드
             </a>
           )}
@@ -109,7 +111,7 @@ function FilePreviewModal({
             className="size-7 shrink-0"
             aria-label="닫기"
           >
-            <span className="material-symbols-outlined text-sm">close</span>
+            <span className="material-symbols-outlined text-[18px]">close</span>
           </Button>
         </div>
 
@@ -142,9 +144,9 @@ function FilePreviewModal({
                 <a
                   href={blobUrl}
                   download={file.originalFilename ?? "file"}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                 >
-                  <span className="material-symbols-outlined text-sm">download</span>
+                  <span className="material-symbols-outlined text-[18px]">download</span>
                   파일 다운로드
                 </a>
               )}
@@ -156,7 +158,7 @@ function FilePreviewModal({
   );
 }
 
-function FileCard({
+function FileRow({
   file,
   onDelete,
   isDeleting,
@@ -168,29 +170,11 @@ function FileCard({
   onPreview: () => void;
 }) {
   const dot = extractStatusDot(file.extractStatus);
-  const isResume = file.fileType === "RESUME";
 
   return (
-    <div
-      className={cn(
-        "group flex items-center gap-3 overflow-hidden rounded-xl border border-border bg-background px-4 py-3 transition-colors hover:bg-accent/30",
-        "border-l-[3px]",
-        isResume ? "border-l-primary" : "border-l-violet-500"
-      )}
-    >
-      <div
-        className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-lg",
-          isResume ? "bg-primary/10 text-primary" : "bg-violet-500/10 text-violet-600"
-        )}
-      >
-        <span className="material-symbols-outlined text-[16px]">
-          {isResume ? "description" : "folder_open"}
-        </span>
-      </div>
-
+    <li className="flex items-center gap-3 py-3">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-foreground">{file.title}</p>
+        <p className="truncate text-sm font-medium text-foreground">{file.title}</p>
         <p className="truncate text-xs text-muted-foreground">
           {file.originalFilename} · {formatBytes(file.sizeBytes)}
         </p>
@@ -200,28 +184,28 @@ function FileCard({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="flex shrink-0 items-center gap-0.5">
         <Button
           variant="ghost"
           size="icon"
           onClick={onPreview}
-          className="size-7 text-muted-foreground hover:text-foreground"
-          aria-label="미리보기"
+          className="size-9 max-md:size-11 text-muted-foreground hover:text-foreground"
+          aria-label={`${file.title} 미리보기`}
         >
-          <span className="material-symbols-outlined text-sm">visibility</span>
+          <span className="material-symbols-outlined text-[18px]">visibility</span>
         </Button>
         <Button
           variant="ghost"
           size="icon"
           onClick={onDelete}
           disabled={isDeleting}
-          className="size-7 text-muted-foreground hover:text-destructive"
-          aria-label="삭제"
+          className="size-9 max-md:size-11 text-muted-foreground hover:text-destructive"
+          aria-label={`${file.title} 삭제`}
         >
-          <span className="material-symbols-outlined text-sm">delete</span>
+          <span className="material-symbols-outlined text-[18px]">delete</span>
         </Button>
       </div>
-    </div>
+    </li>
   );
 }
 
@@ -236,7 +220,6 @@ export function ProfileView() {
   const deleteAccountMutation = useDeleteAccount();
 
   const [fileTab, setFileTab] = useState<ResumeFileType>("RESUME");
-  const [uploadType, setUploadType] = useState<ResumeFileType>("RESUME");
   const [uploadTitle, setUploadTitle] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -251,6 +234,8 @@ export function ProfileView() {
 
   const resumeFiles = files?.filter((f) => f.fileType === "RESUME") ?? [];
   const portfolioFiles = files?.filter((f) => f.fileType === "PORTFOLIO") ?? [];
+  const typeLabel = FILE_TYPE_LABEL[fileTab];
+  const rolesChanged = targetRoles.join("\n") !== (user?.targetRoles ?? []).join("\n");
   const displayFiles = fileTab === "RESUME" ? resumeFiles : portfolioFiles;
 
   function onDeleteFile(file: ResumeFile) {
@@ -268,16 +253,24 @@ export function ProfileView() {
     });
   }
 
-  async function onUpload() {
-    if (!selectedFile) return;
-    await uploadMutation.mutateAsync({
-      file: selectedFile,
-      fileType: uploadType,
-      title: uploadTitle.trim() || undefined,
-    });
+  function clearSelectedFile() {
     setSelectedFile(null);
     setUploadTitle("");
     if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  // 파일 유형은 지금 보고 있는 탭을 따른다.
+  function onUpload() {
+    if (!selectedFile) return;
+    uploadMutation.mutate(
+      { file: selectedFile, fileType: fileTab, title: uploadTitle.trim() || undefined },
+      {
+        onSuccess: () => {
+          clearSelectedFile();
+          toast.success(`${typeLabel} 파일을 올렸어요.`);
+        },
+      }
+    );
   }
 
   async function onSaveTargetRoles() {
@@ -298,68 +291,53 @@ export function ProfileView() {
     {previewFile && (
       <FilePreviewModal file={previewFile} onClose={() => setPreviewFile(null)} />
     )}
-    <div className="flex flex-col gap-5">
-      {/* ── Compact Hero ── */}
-      <div className="flex items-center gap-4 rounded-xl border border-border bg-card px-5 py-4">
-        <Avatar className="size-12 shrink-0 border-2 border-background shadow-sm">
-          <AvatarImage src={user?.photoUrl ?? undefined} alt={displayName} />
-          <AvatarFallback className="bg-primary text-lg font-bold text-primary-foreground">
+    <div className="flex flex-col gap-6">
+      {/* ── 계정 ── */}
+      <div className="flex items-center gap-4">
+        <Avatar className="size-14 shrink-0">
+          <AvatarImage src={user?.photoUrl ?? undefined} alt="" />
+          <AvatarFallback className="bg-primary text-xl font-bold text-primary-foreground">
             {initial}
           </AvatarFallback>
         </Avatar>
-        <div>
-          <p className="font-bold text-foreground">{displayName}</p>
-          <p className="text-sm text-muted-foreground">{user?.email}</p>
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-bold text-foreground">{displayName}</h1>
+          <p className="truncate text-sm text-muted-foreground">{user?.email}</p>
         </div>
       </div>
 
-      {/* ── 2-col main layout ── */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_340px]">
+        <div className="flex min-w-0 flex-col gap-5">
+          {/* ── 내 파일 ── */}
+          <section className="rounded-xl border border-border bg-card p-5">
+            <h2 className="text-base font-bold text-foreground">내 파일</h2>
+            <p className="mt-1 text-sm text-muted-foreground">올린 파일을 바탕으로 면접 질문을 만들어요</p>
 
-        {/* ── LEFT: File Management ── */}
-        <div className="flex flex-col gap-4">
-
-          {/* File list (unified with tab toggle) */}
-          <div className="rounded-xl border border-border bg-card p-5">
-            <div className="mb-4 flex items-center gap-2.5">
-              <span className="text-sm font-bold text-foreground">업로드 파일</span>
-              <div className="ml-auto flex gap-1">
-                {([
-                  { type: "RESUME" as const, label: "이력서", count: resumeFiles.length, activeClass: "bg-primary/10 text-primary" },
-                  { type: "PORTFOLIO" as const, label: "포트폴리오", count: portfolioFiles.length, activeClass: "bg-violet-500/10 text-violet-600" },
-                ] as const).map((tab) => (
-                  <button
-                    key={tab.type}
-                    onClick={() => setFileTab(tab.type)}
-                    className={cn(
-                      "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
-                      fileTab === tab.type
-                        ? tab.activeClass
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    {tab.label}
-                    <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] font-bold">
-                      {tab.count}
-                    </span>
-                  </button>
-                ))}
-              </div>
+            <div className="mt-4 grid grid-cols-2 rounded-lg bg-muted p-1" role="group" aria-label="파일 유형">
+              {([["RESUME", resumeFiles.length], ["PORTFOLIO", portfolioFiles.length]] as const).map(([type, count]) => (
+                <button
+                  key={type}
+                  type="button"
+                  aria-pressed={fileTab === type}
+                  onClick={() => setFileTab(type)}
+                  className={cn(
+                    "min-h-9 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11",
+                    fileTab === type ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {FILE_TYPE_LABEL[type]} <span className="tabular-nums">{count}</span>
+                </button>
+              ))}
             </div>
 
             {isLoading ? (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                불러오는 중...
-              </div>
+              <p className="py-5 text-sm text-muted-foreground">불러오는 중...</p>
             ) : displayFiles.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {fileTab === "RESUME" ? "아직 업로드한 이력서가 없어요." : "아직 업로드한 포트폴리오가 없어요."}
-              </p>
+              <p className="py-5 text-sm text-muted-foreground">아직 올린 {typeLabel} 파일이 없어요</p>
             ) : (
-              <div className="flex flex-col gap-2">
+              <ul className="divide-y divide-border py-1">
                 {displayFiles.map((f) => (
-                  <FileCard
+                  <FileRow
                     key={f.id}
                     file={f}
                     onDelete={() => onDeleteFile(f)}
@@ -367,199 +345,120 @@ export function ProfileView() {
                     onPreview={() => setPreviewFile(f)}
                   />
                 ))}
-              </div>
+              </ul>
             )}
-          </div>
 
-          {/* Upload form (compact) */}
-          <div className="rounded-xl border border-border bg-card p-5">
-            <p className="mb-4 text-sm font-bold text-foreground">파일 업로드</p>
-
-            <div className="flex flex-col gap-3">
-              {/* Type toggle + Title input row */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-muted-foreground">파일 유형</span>
-                  <div className="flex gap-1">
-                    {(["RESUME", "PORTFOLIO"] as const).map((t) => (
-                      <button
-                        key={t}
-                        onClick={() => setUploadType(t)}
-                        className={cn(
-                          "rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
-                          uploadType === t
-                            ? t === "RESUME"
-                              ? "bg-primary/10 text-primary"
-                              : "bg-violet-500/10 text-violet-600"
-                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                        )}
-                      >
-                        {t === "RESUME" ? "이력서" : "포트폴리오"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-muted-foreground">제목 (선택)</span>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.txt"
+              className="hidden"
+              aria-label={`${typeLabel} 파일`}
+              onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
+            />
+            {selectedFile ? (
+              <div className="rounded-xl border border-border bg-background p-4">
+                <p className="break-all text-sm font-medium text-foreground">{selectedFile.name}</p>
+                <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{formatBytes(selectedFile.size)}</p>
+                <label className="mt-4 flex flex-col gap-1.5">
+                  <span className="text-xs font-medium text-muted-foreground">제목 (선택)</span>
                   <Input
-                    placeholder="2026 상반기 이력서"
+                    placeholder={`예: 2026 하반기 ${typeLabel}`}
                     value={uploadTitle}
                     onChange={(e) => setUploadTitle(e.target.value)}
-                    className="h-8 text-sm"
+                    className="h-11 bg-card text-sm"
                   />
                 </label>
-              </div>
-
-              {/* Compact drag-drop zone */}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf,.txt"
-                className="hidden"
-                onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-              />
-              <div
-                className={cn(
-                  "cursor-pointer rounded-xl border-2 border-dashed px-4 py-3 transition-all",
-                  isDragOver
-                    ? "border-primary/60 bg-primary/5"
-                    : "border-border bg-muted/30 hover:border-primary/40 hover:bg-primary/5"
+                <div className="mt-4 flex gap-2">
+                  <Button className="h-9 px-4 max-md:h-11" disabled={uploadMutation.isPending} onClick={onUpload}>
+                    {uploadMutation.isPending ? "올리는 중..." : `${typeLabel}로 올리기`}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="h-9 px-4 max-md:h-11"
+                    disabled={uploadMutation.isPending}
+                    onClick={clearSelectedFile}
+                  >
+                    취소
+                  </Button>
+                </div>
+                {uploadMutation.error && (
+                  <p className="mt-3 text-sm text-destructive" role="alert">
+                    파일을 올리지 못했어요.{" "}
+                    {uploadMutation.error instanceof Error ? uploadMutation.error.message : ""}
+                  </p>
                 )}
-                role="button"
-                tabIndex={0}
-                onClick={() => fileInputRef.current?.click()}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click(); }}
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={cn(
+                  "flex min-h-16 w-full items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  isDragOver ? "border-primary bg-primary/5" : "border-input hover:border-primary/50 hover:bg-primary/5"
+                )}
+                onClick={() => {
+                  uploadMutation.reset();
+                  fileInputRef.current?.click();
+                }}
                 onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
                 onDragLeave={() => setIsDragOver(false)}
                 onDrop={(e) => {
                   e.preventDefault();
                   setIsDragOver(false);
+                  uploadMutation.reset();
                   const f = e.dataTransfer.files?.[0] ?? null;
                   if (f) setSelectedFile(f);
                 }}
               >
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-2xl text-muted-foreground/50">
-                    cloud_upload
+                <span className="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">upload</span>
+                <span>
+                  <span className="block text-sm font-medium text-foreground">{typeLabel} 추가</span>
+                  <span className="block text-xs text-muted-foreground">
+                    PDF 또는 TXT, 최대 10MB<span className="max-md:hidden"> · 파일을 끌어다 놓아도 돼요</span>
                   </span>
-                  <div className="min-w-0 flex-1">
-                    {selectedFile ? (
-                      <span className="inline-block rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-foreground">
-                        {selectedFile.name} ({formatBytes(selectedFile.size)})
-                      </span>
-                    ) : (
-                      <>
-                        <p className="text-sm text-muted-foreground">
-                          PDF 또는 TXT 파일을 끌어오거나{" "}
-                          <span className="font-semibold text-primary underline">파일 선택</span>
-                        </p>
-                        <p className="text-xs text-muted-foreground/60">최대 5MB</p>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
+                </span>
+              </button>
+            )}
+          </section>
 
-              <Button
-                className="w-full gap-2"
-                disabled={!selectedFile || uploadMutation.isPending}
-                onClick={() => void onUpload()}
-              >
-                {uploadMutation.isPending ? (
-                  <>
-                    <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                    업로드 중...
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined text-sm">upload</span>
-                    업로드
-                  </>
-                )}
-              </Button>
-
-              {uploadMutation.error && (
-                <p className="text-sm font-semibold text-destructive">
-                  업로드 오류:{" "}
-                  {uploadMutation.error instanceof Error
-                    ? uploadMutation.error.message
-                    : String(uploadMutation.error)}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border bg-card p-5">
-            <div className="mb-4">
-              <p className="text-sm font-bold text-foreground">관심 직무</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                AI 코치가 이 직무들을 기준으로 이력서와 학습 기록을 분석합니다.
-              </p>
-            </div>
+          {/* ── 관심 직무 ── */}
+          <section className="rounded-xl border border-border bg-card p-5">
             <TargetRoleSelector
               value={targetRoles}
               onChange={setTargetRoles}
               disabled={isSavingRoles}
+              description="AI 코치가 이 직무를 기준으로 기록을 분석해요"
             />
-            <Button
-              className="mt-4 w-full gap-2"
-              onClick={() => void onSaveTargetRoles()}
-              disabled={isSavingRoles}
-            >
-              {isSavingRoles ? (
-                <>
-                  <span className="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                  저장 중...
-                </>
-              ) : (
-                <>
-                  <span className="material-symbols-outlined text-sm">save</span>
-                  관심 직무 저장
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
-
-        {/* ── RIGHT: Mail Schedule + Danger Zone ── */}
-        <div className="flex flex-col gap-4">
-          <section className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-            <div className="flex items-start gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <span className="material-symbols-outlined text-[20px]">mark_email_unread</span>
-              </div>
-              <div>
-                <p className="text-sm font-bold text-foreground">매일 아침 면접 질문 받기</p>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  추출된 이력서와 관심 기술을 기준으로 정해둔 시간에 연습 질문을 메일로 받아볼 수 있습니다.
-                </p>
-              </div>
+            <div className="mt-4 flex justify-end">
+              <Button
+                className="h-9 px-4 max-md:h-11 max-md:w-full"
+                onClick={() => void onSaveTargetRoles()}
+                disabled={isSavingRoles || !rolesChanged}
+              >
+                {isSavingRoles ? "저장 중..." : "관심 직무 저장"}
+              </Button>
             </div>
           </section>
-
-          <InterviewMailScheduleCard />
-
-          {/* Danger Zone */}
-          <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-destructive/70">
-              Danger Zone
-            </p>
-            <p className="mb-3 text-sm text-destructive/80">
-              계정을 삭제하면 모든 데이터가 영구 삭제됩니다.
-            </p>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={onDeleteAccount}
-              disabled={deleteAccountMutation.isPending}
-              className="w-full"
-            >
-              {deleteAccountMutation.isPending ? "처리 중..." : "탈퇴하기"}
-            </Button>
-          </div>
         </div>
+
+        <InterviewMailScheduleCard />
       </div>
+
+      {/* ── 계정 삭제 ── */}
+      <section className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+        <div>
+          <h2 className="text-sm font-medium text-foreground">계정 삭제</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">모든 기록과 파일이 지워지고 복구할 수 없어요</p>
+        </div>
+        <Button
+          variant="ghost"
+          onClick={onDeleteAccount}
+          disabled={deleteAccountMutation.isPending}
+          className="h-9 px-4 text-destructive hover:bg-destructive/10 hover:text-destructive max-md:h-11"
+        >
+          {deleteAccountMutation.isPending ? "처리 중..." : "탈퇴하기"}
+        </Button>
+      </section>
     </div>
     </>
   );

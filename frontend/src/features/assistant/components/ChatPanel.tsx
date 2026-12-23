@@ -80,12 +80,12 @@ export function ChatPanel({
             <div className="flex items-center gap-2">
               {isStreaming && (
                 <Button type="button" variant="outline" onClick={onStop}>
-                  <span className="material-symbols-outlined text-base">stop</span>
+                  <span className="material-symbols-outlined text-[18px]">stop</span>
                   중지
                 </Button>
               )}
               <Button type="submit" disabled={!draft.trim() || isStreaming}>
-                <span className="material-symbols-outlined text-base">send</span>
+                <span className="material-symbols-outlined text-[18px]">send</span>
                 보내기
               </Button>
             </div>

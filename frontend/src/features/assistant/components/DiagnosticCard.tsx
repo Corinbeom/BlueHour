@@ -16,11 +16,11 @@ export function DiagnosticCard({ diagnostic }: { diagnostic: DiagnosticResult })
           <span className="material-symbols-outlined text-[22px]">{iconByType[diagnostic.type]}</span>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-muted-foreground">첫 진단</p>
+          <p className="text-xs font-medium text-muted-foreground">첫 진단</p>
           <h2 className="mt-1 text-base font-bold text-foreground">{diagnostic.title}</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{diagnostic.message}</p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs font-semibold text-foreground">
-            <span className="material-symbols-outlined text-base">flag</span>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs font-medium text-foreground">
+            <span className="material-symbols-outlined text-[18px]">flag</span>
             {diagnostic.action}
           </div>
         </div>

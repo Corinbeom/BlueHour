@@ -10,9 +10,10 @@ vi.mock("next/image", () => ({
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
   useReducedMotion: () => true,
-  useScroll: () => ({ scrollYProgress: 0 }),
+  useScroll: () => ({ scrollY: 0 }),
   useTransform: (_value: unknown, _input: unknown, output: unknown[]) => output[0],
   motion: {
+    g: ({ children }: { children: ReactNode }) => <g>{children}</g>,
     div: ({ children, className, style, id, ref }: ComponentProps<"div"> & Record<string, unknown>) => (
       <div ref={ref} id={id} className={className} style={style}>{children}</div>
     ),
@@ -33,11 +34,19 @@ describe("Home", () => {
     expect(screen.getAllByRole("heading", { name: "AI 면접 준비" })).toHaveLength(2);
     expect(screen.getAllByRole("heading", { name: "CS 퀴즈" })).toHaveLength(2);
     expect(screen.getAllByRole("heading", { name: "지원 현황 관리" })).toHaveLength(2);
-    expect(screen.getByRole("heading", { name: "스크롤하며 확인하는 BlueHour" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "질문 연습부터 지원 관리까지" })).toBeInTheDocument();
 
     const ctas = screen.getAllByRole("link", { name: /무료로 시작하기/ });
     expect(ctas).toHaveLength(3);
     ctas.forEach((cta) => expect(cta).toHaveAttribute("href", "/login"));
+  });
+
+  it("움직임을 줄인 환경에서는 답변과 피드백을 처음부터 모두 보여준다", () => {
+    render(<Home />);
+
+    expect(screen.getByText(/조회가 쓰기보다 9배 많아 캐시를 도입했습니다.*캐시를 지웠습니다/)).toBeInTheDocument();
+    expect(screen.getByText("잘한 점").parentElement).toHaveClass("opacity-100");
+    expect(screen.getByText("보완할 점").parentElement).toHaveClass("opacity-100");
   });
 
   it("동작하지 않는 정책 링크를 노출하지 않는다", () => {

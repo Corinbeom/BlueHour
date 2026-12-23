@@ -29,7 +29,7 @@ export function AppBottomNav() {
               aria-label={displayLabel}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 text-center text-[11px] font-medium transition-colors",
+                "flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 text-center text-xs font-medium transition-colors",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40",
                 active
                   ? "text-primary"

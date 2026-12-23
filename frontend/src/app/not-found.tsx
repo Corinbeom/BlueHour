@@ -4,7 +4,7 @@ export default function NotFoundPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-xl border border-border bg-card p-8 text-center shadow-sm">
-        <div className="flex size-16 items-center justify-center rounded-2xl bg-muted">
+        <div className="flex size-16 items-center justify-center rounded-xl bg-muted">
           <span className="material-symbols-outlined text-3xl text-muted-foreground">
             search_off
           </span>
