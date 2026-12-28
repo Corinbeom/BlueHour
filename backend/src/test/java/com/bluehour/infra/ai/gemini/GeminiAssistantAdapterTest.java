@@ -117,8 +117,8 @@ class GeminiAssistantAdapterTest {
             }
 
             @Override
-            public void responseFinished(String finishReason) {
-                events.add("finish " + finishReason);
+            public void responseFinished(String finishReason, String skipped) {
+                events.add("finish " + finishReason + skipped);
             }
         });
 
@@ -128,16 +128,33 @@ class GeminiAssistantAdapterTest {
     @Test
     @DisplayName("길이 제한으로 끝나면 받은 토큰은 전달하고 incomplete로 알린다")
     void stream_maxTokens() throws Exception {
-        assertIncomplete("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"데이터를\"}]},\"finishReason\":\"MAX_TOKENS\"}]}\n\n", "MAX_TOKENS");
+        assertIncomplete("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"데이터를\"}]},\"finishReason\":\"MAX_TOKENS\"}]}\n\n", "MAX_TOKENS", "");
     }
 
     @Test
     @DisplayName("끝난 이유 없이 응답이 끝나도 incomplete로 알린다")
     void stream_withoutFinishReason() throws Exception {
-        assertIncomplete("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"데이터를\"}]}}]}\n\n", null);
+        assertIncomplete("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"데이터를\"}]}}]}\n\n", null, "");
     }
 
-    private void assertIncomplete(String sse, String expectedReason) throws Exception {
+    @Test
+    @DisplayName("답변 글이 없는 메시지는 내용 없이 종류와 코드만 알린다")
+    void stream_reportsSkippedKinds() throws Exception {
+        assertIncomplete("""
+                data: {"candidates":[{"content":{"parts":[{"text":"데이터를"}]}}]}
+
+                data: {"usageMetadata":{"promptTokenCount":1}}
+
+                data: {"error":{"code":503,"message":"비밀오류","status":"UNAVAILABLE"}}
+
+                data: {"promptFeedback":{"blockReason":"OTHER"}}
+
+                : keep-alive
+
+                """, null, "no-text+error:503:UNAVAILABLE+block:OTHER+non-data");
+    }
+
+    private void assertIncomplete(String sse, String expectedReason, String expectedSkipped) throws Exception {
         startServer(exchange -> {
             byte[] response = sse.getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(200, response.length);
@@ -146,6 +163,7 @@ class GeminiAssistantAdapterTest {
         });
         List<String> tokens = new ArrayList<>();
         List<String> finishReasons = new ArrayList<>();
+        List<String> skippedKinds = new ArrayList<>();
 
         assertThatThrownBy(() -> adapter().stream(context(), "질문", List.of(), new AssistantAiPort.TokenSink() {
             @Override
@@ -154,8 +172,9 @@ class GeminiAssistantAdapterTest {
             }
 
             @Override
-            public void responseFinished(String finishReason) {
+            public void responseFinished(String finishReason, String skipped) {
                 finishReasons.add(finishReason);
+                skippedKinds.add(skipped);
             }
         }))
                 .isInstanceOf(AssistantStreamException.class)
@@ -164,6 +183,7 @@ class GeminiAssistantAdapterTest {
 
         assertThat(tokens).containsExactly("데이터를");
         assertThat(finishReasons).containsExactly(expectedReason);
+        assertThat(skippedKinds).containsExactly(expectedSkipped);
     }
 
     private void startServer(ExchangeHandler handler) throws IOException {

@@ -45,6 +45,9 @@ export function useAssistantChat(initialAssistantMessage?: string) {
             onToken: (token) => {
               setMessages((prev) => appendToLastAssistant(prev, token));
             },
+            onReset: () => {
+              setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", content: "" }]);
+            },
             onError: (code) => {
               setError(errorMessage(code));
             },
