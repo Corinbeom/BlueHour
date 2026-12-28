@@ -19,8 +19,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
@@ -80,11 +82,12 @@ public class GeminiAssistantAdapter implements AssistantAiPort {
 
         try (Stream<String> lines = response.body()) {
             AtomicReference<String> finishReason = new AtomicReference<>();
+            Set<String> skipped = new LinkedHashSet<>();
             lines.forEach(line -> {
-                String reason = handleLine(line, sink);
+                String reason = handleLine(line, sink, skipped);
                 if (reason != null) finishReason.set(reason);
             });
-            sink.responseFinished(finishReason.get());
+            sink.responseFinished(finishReason.get(), String.join("+", skipped));
             if (!"STOP".equals(finishReason.get())) {
                 throw new AssistantStreamException("incomplete", "Gemini 답변이 끝까지 오지 않았습니다. finishReason=" + finishReason.get());
             }
@@ -113,24 +116,41 @@ public class GeminiAssistantAdapter implements AssistantAiPort {
         }
     }
 
-    /** 토큰을 전달하고, 이 줄에 끝난 이유가 있으면 돌려준다. */
-    private String handleLine(String line, TokenSink sink) {
-        if (line == null || line.isBlank() || !line.startsWith("data:")) return null;
+    /** 토큰을 전달하고, 이 줄에 끝난 이유가 있으면 돌려준다. 글이 없는 메시지는 종류만 skipped에 담는다. */
+    private String handleLine(String line, TokenSink sink, Set<String> skipped) {
+        if (line == null || line.isBlank()) return null;
+        if (!line.startsWith("data:")) {
+            skipped.add("non-data");
+            return null;
+        }
         String data = line.substring("data:".length()).trim();
         if (data.isBlank()) return null;
         try {
             JsonNode root = objectMapper.readTree(data);
             JsonNode parts = root.at("/candidates/0/content/parts");
+            boolean hasText = false;
             for (JsonNode part : parts) {
                 JsonNode text = part.get("text");
                 if (text != null && !text.isNull() && !text.asText().isEmpty()) {
+                    hasText = true;
                     sink.token(text.asText());
                 }
             }
-            return root.at("/candidates/0/finishReason").asText(null);
+            String finishReason = root.at("/candidates/0/finishReason").asText(null);
+            if (!hasText && finishReason == null) skipped.add(skippedKind(root));
+            return finishReason;
         } catch (IOException e) {
             throw new AssistantStreamException("upstream_error", "Gemini SSE 청크 파싱에 실패했습니다.", e);
         }
+    }
+
+    /** 오류 문구나 답변 내용 없이 종류와 코드만 돌려준다. */
+    private static String skippedKind(JsonNode root) {
+        if (root.has("error")) {
+            return "error:" + root.at("/error/code").asInt() + ":" + root.at("/error/status").asText("-");
+        }
+        String blockReason = root.at("/promptFeedback/blockReason").asText(null);
+        return blockReason == null ? "no-text" : "block:" + blockReason;
     }
 
     private static List<Map<String, Object>> contents(String message, List<AssistantChatTurn> history) {

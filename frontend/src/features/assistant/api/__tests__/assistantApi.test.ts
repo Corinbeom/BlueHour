@@ -28,7 +28,7 @@ describe("streamAssistantChat", () => {
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       start(controller) {
-        controller.enqueue(encoder.encode('data: {"token":"안"}\n\n'));
+        controller.enqueue(encoder.encode('data: {"token":"끊긴 답"}\n\ndata: {"reset":true}\n\ndata: {"token":"안"}\n\n'));
         controller.enqueue(encoder.encode('data: {"token":"녕"}\n\ndata: {"done":true}\n\n'));
         controller.close();
       },
@@ -38,6 +38,7 @@ describe("streamAssistantChat", () => {
       body: stream,
     });
     const onToken = vi.fn();
+    const onReset = vi.fn();
     const onDone = vi.fn();
     const onError = vi.fn();
 
@@ -46,6 +47,7 @@ describe("streamAssistantChat", () => {
       {
         signal: new AbortController().signal,
         onToken,
+        onReset,
         onDone,
         onError,
       },
@@ -67,7 +69,8 @@ describe("streamAssistantChat", () => {
       message: "이번 주 계획",
       history: [{ role: "assistant", content: "첫 진단" }],
     });
-    expect(onToken.mock.calls.map(([token]) => token)).toEqual(["안", "녕"]);
+    expect(onToken.mock.calls.map(([token]) => token)).toEqual(["끊긴 답", "안", "녕"]);
+    expect(onReset).toHaveBeenCalledTimes(1);
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(onError).not.toHaveBeenCalled();
   });
@@ -85,6 +88,7 @@ describe("streamAssistantChat", () => {
         {
           signal: new AbortController().signal,
           onToken: vi.fn(),
+          onReset: vi.fn(),
           onDone: vi.fn(),
           onError: vi.fn(),
         },

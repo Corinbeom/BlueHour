@@ -16,8 +16,11 @@ public interface AssistantAiPort {
         default void responseStarted(int statusCode) {
         }
 
-        /** AI 서버의 응답이 끝났을 때 호출한다. 끝난 이유를 받지 못했으면 null이다. */
-        default void responseFinished(String finishReason) {
+        /**
+         * AI 서버의 응답이 끝났을 때 호출한다. 끝난 이유를 받지 못했으면 finishReason은 null이다.
+         * skipped는 답변 글이 없어 넘긴 메시지의 종류이며, 내용은 담지 않는다. 없으면 빈 글이다.
+         */
+        default void responseFinished(String finishReason, String skipped) {
         }
     }
 }

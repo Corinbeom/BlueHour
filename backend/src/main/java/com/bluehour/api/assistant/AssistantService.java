@@ -120,12 +120,17 @@ public class AssistantService {
         CompletableFuture<?> task = CompletableFuture.runAsync(() -> {
             timing.taskStarted();
             try {
-                assistantAiPort.stream(context, message, history, new AssistantAiPort.TokenSink() {
+                AtomicBoolean endedWithoutReason = new AtomicBoolean(false);
+                AtomicBoolean resetPending = new AtomicBoolean(false);
+                AssistantAiPort.TokenSink sink = new AssistantAiPort.TokenSink() {
                     @Override
                     public void token(String token) {
                         timing.tokenReceived();
                         if (closed.get()) {
                             throw new AssistantStreamException("cancelled", "client disconnected");
+                        }
+                        if (resetPending.getAndSet(false)) {
+                            sendEvent(emitter, Map.of("reset", true));
                         }
                         sendEvent(emitter, Map.of("token", token));
                     }
@@ -141,10 +146,20 @@ public class AssistantService {
                     }
 
                     @Override
-                    public void responseFinished(String finishReason) {
-                        timing.responseFinished(finishReason);
+                    public void responseFinished(String finishReason, String skipped) {
+                        timing.responseFinished(finishReason, skipped);
+                        endedWithoutReason.set(finishReason == null);
                     }
-                });
+                };
+                try {
+                    assistantAiPort.stream(context, message, history, sink);
+                } catch (AssistantStreamException e) {
+                    // 끝난 이유 없이 끊긴 답만 한 번 다시 요청한다. 길이 제한 등은 다시 요청해도 같으므로 제외한다.
+                    if (!endedWithoutReason.get() || closed.get()) throw e;
+                    // 끊긴 답은 새 답의 첫 글자가 올 때 지운다. 재요청이 실패하면 받은 글을 남긴다.
+                    resetPending.set(true);
+                    assistantAiPort.stream(context, message, history, sink);
+                }
                 timing.finish("ok");
                 if (!closed.get()) {
                     sendEvent(emitter, Map.of("done", true));

@@ -4,6 +4,8 @@ import type { AssistantChatRequest, AssistantStreamEvent } from "./types";
 type StreamHandlers = {
   signal: AbortSignal;
   onToken: (token: string) => void;
+  /** 끊긴 답을 지우고 새 답을 받기 시작할 때 호출한다. */
+  onReset: () => void;
   onDone: () => void;
   onError: (code: string) => void;
 };
@@ -48,6 +50,7 @@ export async function streamAssistantChat(
     for (const part of parts) {
       const event = parseSseEvent(part);
       if (!event) continue;
+      if (event.reset) handlers.onReset();
       if (event.token) handlers.onToken(event.token);
       if (event.error) handlers.onError(event.error);
       if (event.done) handlers.onDone();
