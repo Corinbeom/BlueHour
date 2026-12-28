@@ -14,6 +14,7 @@ export type AssistantChatRequest = {
 
 export type AssistantStreamEvent = {
   token?: string;
+  reset?: boolean;
   done?: boolean;
   error?: string;
 };
