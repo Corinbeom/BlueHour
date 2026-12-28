@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 @Component
@@ -78,7 +79,15 @@ public class GeminiAssistantAdapter implements AssistantAiPort {
         }
 
         try (Stream<String> lines = response.body()) {
-            lines.forEach(line -> handleLine(line, sink));
+            AtomicReference<String> finishReason = new AtomicReference<>();
+            lines.forEach(line -> {
+                String reason = handleLine(line, sink);
+                if (reason != null) finishReason.set(reason);
+            });
+            sink.responseFinished(finishReason.get());
+            if (!"STOP".equals(finishReason.get())) {
+                throw new AssistantStreamException("incomplete", "Gemini 답변이 끝까지 오지 않았습니다. finishReason=" + finishReason.get());
+            }
         }
     }
 
@@ -104,20 +113,21 @@ public class GeminiAssistantAdapter implements AssistantAiPort {
         }
     }
 
-    private void handleLine(String line, TokenSink sink) {
-        if (line == null || line.isBlank() || !line.startsWith("data:")) return;
+    /** 토큰을 전달하고, 이 줄에 끝난 이유가 있으면 돌려준다. */
+    private String handleLine(String line, TokenSink sink) {
+        if (line == null || line.isBlank() || !line.startsWith("data:")) return null;
         String data = line.substring("data:".length()).trim();
-        if (data.isBlank()) return;
+        if (data.isBlank()) return null;
         try {
             JsonNode root = objectMapper.readTree(data);
             JsonNode parts = root.at("/candidates/0/content/parts");
-            if (!parts.isArray()) return;
             for (JsonNode part : parts) {
                 JsonNode text = part.get("text");
                 if (text != null && !text.isNull() && !text.asText().isEmpty()) {
                     sink.token(text.asText());
                 }
             }
+            return root.at("/candidates/0/finishReason").asText(null);
         } catch (IOException e) {
             throw new AssistantStreamException("upstream_error", "Gemini SSE 청크 파싱에 실패했습니다.", e);
         }

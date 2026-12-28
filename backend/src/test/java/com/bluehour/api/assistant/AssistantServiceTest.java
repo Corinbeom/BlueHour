@@ -104,9 +104,24 @@ class AssistantServiceTest {
             sink.requestStarted();
             sink.responseStarted(200);
             sink.token("비밀답변");
+            sink.responseFinished("STOP");
         });
 
-        assertThat(line).matches("assistant timing A=\\d+ms\\(member=\\d+ms entries=\\d+ms resumes=\\d+ms resumeSessions=\\d+ms interviews=\\d+ms quiz=\\d+ms\\) B=\\d+ms C=\\d+ms D=\\d+ms status=200 result=ok");
+        assertThat(line).matches("assistant timing A=\\d+ms\\(member=\\d+ms entries=\\d+ms resumes=\\d+ms resumeSessions=\\d+ms interviews=\\d+ms quiz=\\d+ms\\) B=\\d+ms C=\\d+ms D=\\d+ms status=200 finish=STOP result=ok");
+    }
+
+    @Test
+    @DisplayName("답이 중간에 끊기면 끝난 이유와 incomplete를 남긴다")
+    void chat_logsIncompleteAnswer() throws Exception {
+        String line = chatAndCaptureTiming(sink -> {
+            sink.requestStarted();
+            sink.responseStarted(200);
+            sink.token("비밀답변");
+            sink.responseFinished("MAX_TOKENS");
+            throw new AssistantStreamException("incomplete", "비밀오류");
+        });
+
+        assertThat(line).endsWith("status=200 finish=MAX_TOKENS result=incomplete").doesNotContain("비밀");
     }
 
     @Test
@@ -118,7 +133,7 @@ class AssistantServiceTest {
             throw new AssistantStreamException("rate_limit", "비밀오류");
         });
 
-        assertThat(line).matches("assistant timing A=\\d+ms\\(member=\\d+ms entries=\\d+ms resumes=\\d+ms resumeSessions=\\d+ms interviews=\\d+ms quiz=\\d+ms\\) B=\\d+ms C=\\d+ms D=- status=429 result=rate_limit");
+        assertThat(line).matches("assistant timing A=\\d+ms\\(member=\\d+ms entries=\\d+ms resumes=\\d+ms resumeSessions=\\d+ms interviews=\\d+ms quiz=\\d+ms\\) B=\\d+ms C=\\d+ms D=- status=429 finish=- result=rate_limit");
     }
 
     @Test

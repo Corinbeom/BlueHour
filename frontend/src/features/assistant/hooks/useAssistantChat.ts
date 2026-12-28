@@ -96,6 +96,7 @@ function errorMessage(code: string) {
   const map: Record<string, string> = {
     timeout: "응답 시간이 초과되었습니다. 질문을 조금 더 좁혀 다시 시도해 주세요.",
     rate_limit: "AI 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.",
+    incomplete: "답변이 중간에 끊겼습니다. 다시 시도해 주세요.",
     upstream_error: "AI 응답 생성 중 문제가 발생했습니다.",
     parse_error: "스트리밍 응답을 해석하지 못했습니다.",
   };
