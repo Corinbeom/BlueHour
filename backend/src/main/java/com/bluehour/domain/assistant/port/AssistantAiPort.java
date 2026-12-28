@@ -15,5 +15,9 @@ public interface AssistantAiPort {
         /** AI 서버의 응답 헤더를 받은 직후 호출한다. */
         default void responseStarted(int statusCode) {
         }
+
+        /** AI 서버의 응답이 끝났을 때 호출한다. 끝난 이유를 받지 못했으면 null이다. */
+        default void responseFinished(String finishReason) {
+        }
     }
 }
