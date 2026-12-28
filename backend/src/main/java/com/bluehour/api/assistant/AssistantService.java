@@ -139,6 +139,11 @@ public class AssistantService {
                     public void responseStarted(int statusCode) {
                         timing.responseStarted(statusCode);
                     }
+
+                    @Override
+                    public void responseFinished(String finishReason) {
+                        timing.responseFinished(finishReason);
+                    }
                 });
                 timing.finish("ok");
                 if (!closed.get()) {

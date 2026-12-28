@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 /**
  * AI 비서 요청 한 건의 구간별 시간. 질문·답변·개인 기록은 담지 않는다.
  * A 기록 읽기(괄호 안은 조회별 시간), B 작업 시작 대기, C Gemini 응답 헤더까지, D 헤더부터 첫 글자까지.
+ * finish는 Gemini가 알려 준 답이 끝난 이유다.
  */
 final class AssistantTiming {
 
@@ -22,6 +23,7 @@ final class AssistantTiming {
     private Long responseStartedAt;
     private Long firstTokenAt;
     private Integer status;
+    private String finishReason;
 
     <T> T query(String name, Supplier<T> query) {
         long from = System.nanoTime();
@@ -53,6 +55,10 @@ final class AssistantTiming {
         status = statusCode;
     }
 
+    void responseFinished(String reason) {
+        finishReason = reason;
+    }
+
     void tokenReceived() {
         if (firstTokenAt == null) firstTokenAt = System.nanoTime();
     }
@@ -63,13 +69,14 @@ final class AssistantTiming {
     }
 
     String summary() {
-        return "A=%s(%s) B=%s C=%s D=%s status=%s result=%s".formatted(
+        return "A=%s(%s) B=%s C=%s D=%s status=%s finish=%s result=%s".formatted(
                 millis(startedAt, contextReadyAt),
                 querySummary(),
                 millis(taskSubmittedAt, taskStartedAt),
                 millis(requestStartedAt, responseStartedAt),
                 millis(responseStartedAt, firstTokenAt),
                 status == null ? "-" : status,
+                finishReason == null ? "-" : finishReason,
                 result.get() == null ? "unknown" : result.get()
         );
     }

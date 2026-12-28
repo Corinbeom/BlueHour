@@ -44,7 +44,7 @@ class GeminiAssistantAdapterTest {
             byte[] response = """
                     data: {"candidates":[{"content":{"parts":[{"text":"안"}]}}]}
 
-                    data: {"candidates":[{"content":{"parts":[{"text":"녕"}]}}]}
+                    data: {"candidates":[{"content":{"parts":[{"text":"녕"}]},"finishReason":"STOP"}]}
 
                     """.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "text/event-stream");
@@ -92,7 +92,7 @@ class GeminiAssistantAdapterTest {
     @DisplayName("요청 시작, 응답 헤더, 첫 토큰을 순서대로 알린다")
     void stream_notifiesTimingPoints() throws Exception {
         startServer(exchange -> {
-            byte[] response = "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"안\"}]}}]}\n\n"
+            byte[] response = "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"안\"}]},\"finishReason\":\"STOP\"}]}\n\n"
                     .getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(200, response.length);
             exchange.getResponseBody().write(response);
@@ -115,9 +115,55 @@ class GeminiAssistantAdapterTest {
             public void responseStarted(int statusCode) {
                 events.add("response " + statusCode);
             }
+
+            @Override
+            public void responseFinished(String finishReason) {
+                events.add("finish " + finishReason);
+            }
         });
 
-        assertThat(events).containsExactly("request", "response 200", "token");
+        assertThat(events).containsExactly("request", "response 200", "token", "finish STOP");
+    }
+
+    @Test
+    @DisplayName("길이 제한으로 끝나면 받은 토큰은 전달하고 incomplete로 알린다")
+    void stream_maxTokens() throws Exception {
+        assertIncomplete("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"데이터를\"}]},\"finishReason\":\"MAX_TOKENS\"}]}\n\n", "MAX_TOKENS");
+    }
+
+    @Test
+    @DisplayName("끝난 이유 없이 응답이 끝나도 incomplete로 알린다")
+    void stream_withoutFinishReason() throws Exception {
+        assertIncomplete("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"데이터를\"}]}}]}\n\n", null);
+    }
+
+    private void assertIncomplete(String sse, String expectedReason) throws Exception {
+        startServer(exchange -> {
+            byte[] response = sse.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, response.length);
+            exchange.getResponseBody().write(response);
+            exchange.close();
+        });
+        List<String> tokens = new ArrayList<>();
+        List<String> finishReasons = new ArrayList<>();
+
+        assertThatThrownBy(() -> adapter().stream(context(), "질문", List.of(), new AssistantAiPort.TokenSink() {
+            @Override
+            public void token(String token) {
+                tokens.add(token);
+            }
+
+            @Override
+            public void responseFinished(String finishReason) {
+                finishReasons.add(finishReason);
+            }
+        }))
+                .isInstanceOf(AssistantStreamException.class)
+                .extracting(ex -> ((AssistantStreamException) ex).getCode())
+                .isEqualTo("incomplete");
+
+        assertThat(tokens).containsExactly("데이터를");
+        assertThat(finishReasons).containsExactly(expectedReason);
     }
 
     private void startServer(ExchangeHandler handler) throws IOException {
